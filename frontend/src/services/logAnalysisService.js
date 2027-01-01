@@ -57,18 +57,73 @@ export function validateLogFileClient(file) {
   return { valid: true, ext };
 }
 
-export async function uploadLogFile(file, onProgress) {
-  const formData = new FormData();
-  formData.append('file', file);
-  const { data } = await apiClient.post('/api/v1/log-analysis/jobs', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 60000,
-    onUploadProgress: (evt) => {
-      if (onProgress && evt.total) {
-        onProgress(Math.round((evt.loaded / evt.total) * 100));
-      }
-    },
+export const DIRECT_UPLOAD_THRESHOLD_BYTES = 4 * 1024 * 1024; // Stay under Vercel's ~4.5 MB body limit
+
+export async function authorizeDirectLogUpload(file) {
+  const { data } = await apiClient.post('/api/v1/log-analysis/uploads/authorize', {
+    filename: file.name,
+    size_bytes: file.size,
   });
+  return data?.data ?? data;
+}
+
+export async function uploadLogFile(file, onProgress) {
+  // Preserve fast direct multipart upload for smaller files (<= 4 MB)
+  if (file.size <= DIRECT_UPLOAD_THRESHOLD_BYTES) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await apiClient.post('/api/v1/log-analysis/jobs', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+      onUploadProgress: (evt) => {
+        if (onProgress && evt.total) {
+          onProgress(Math.round((evt.loaded / evt.total) * 100));
+        }
+      },
+    });
+    return data?.data ?? data;
+  }
+
+  // Direct-to-Supabase-Storage flow for larger files (4 MB < size <= 25 MB)
+  let auth;
+  try {
+    auth = await authorizeDirectLogUpload(file);
+  } catch (err) {
+    throw new Error(
+      err?.response?.data?.message || 'Unable to authorize direct log upload.'
+    );
+  }
+  if (!auth?.signed_url || !auth?.storage_path) {
+    throw new Error('Upload authorization did not return a valid signed upload URL.');
+  }
+  if (onProgress) onProgress(10);
+
+  try {
+    const res = await fetch(auth.signed_url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: file,
+    });
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 403) {
+        throw new Error('Signed upload URL expired or was rejected by storage. Please retry.');
+      }
+      throw new Error(`Direct storage upload failed (HTTP ${res.status}).`);
+    }
+  } catch (err) {
+    throw new Error(err?.message || 'Direct storage upload failed.');
+  }
+  if (onProgress) onProgress(75);
+
+  const { data } = await apiClient.post(
+    '/api/v1/log-analysis/jobs/from-storage',
+    {
+      storage_path: auth.storage_path,
+      filename: file.name,
+    },
+    { timeout: 120000 }
+  );
+  if (onProgress) onProgress(90);
   return data?.data ?? data;
 }
 

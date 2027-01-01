@@ -19,6 +19,19 @@ class StorageRepository:
         return get_store().upload_bytes(bucket, path, content, "application/octet-stream", access_token=access_token)
 
     @staticmethod
+    def create_signed_log_upload_url(user_id: str, job_id: str, filename: str, access_token: Optional[str] = None) -> dict:
+        bucket = current_app.config.get("SUPABASE_STORAGE_LOGS_BUCKET", "security-logs")
+        path = StorageRepository.build_user_path(user_id, job_id, filename)
+        return get_store().create_signed_upload_url(bucket, path, access_token=access_token)
+
+    @staticmethod
+    def download_log(storage_path: str, user_id: str, access_token: Optional[str] = None) -> Optional[bytes]:
+        if not storage_path or not storage_path.startswith(f"{user_id}/"):
+            return None
+        bucket = current_app.config.get("SUPABASE_STORAGE_LOGS_BUCKET", "security-logs")
+        return get_store().download_bytes(bucket, storage_path, access_token=access_token)
+
+    @staticmethod
     def delete_log(storage_path: str, user_id: str, access_token: Optional[str] = None) -> bool:
         if not storage_path or not storage_path.startswith(f"{user_id}/"):
             return False

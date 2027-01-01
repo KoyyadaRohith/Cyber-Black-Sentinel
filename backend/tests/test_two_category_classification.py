@@ -138,10 +138,38 @@ def test_8_unsupported_non_auditd_without_rules_not_converted_to_normal():
     assert res["evaluation_status"] == "partial_ml_unavailable"
 
 
-def test_9_auditd_57_record_fixture_regression():
-    fixture = Path(r"C:\Users\koyya\Downloads\cyber_black_sentinel_20ip_authentication_logset_v2.log")
-    if not fixture.exists():
-        return
+def test_9_auditd_57_record_fixture_regression(tmp_path):
+    """Self-contained 57-record Linux auditd regression (36 failed + 21 successful USER_AUTH).
+
+    Removes any dependency on external user Downloads paths while preserving the
+    exact strict assertions (57 total, 36 Suspicious, 21 Normal, 0 other).
+    """
+    sample_lines = []
+    base_epoch = 1798732800
+    # 36 failed USER_AUTH records across distinct IPs/users
+    for i in range(36):
+        ts = base_epoch + i * 20
+        ip = f"203.0.113.{(i % 20) + 1}"
+        user = f"user{i % 10}"
+        sample_lines.append(
+            f"type=USER_AUTH msg=audit({ts}.000:{100 + i}): pid={2000 + i} uid=0 auid=4294967295 "
+            f"ses=4294967295 msg='op=PAM:authentication grantors=? acct=\"{user}\" "
+            f"exe=\"/usr/sbin/sshd\" hostname={ip} addr={ip} terminal=ssh res=failed'"
+        )
+    # 21 successful USER_AUTH records across distinct IPs/users (no prior failure window match)
+    for j in range(21):
+        ts = base_epoch + 3600 + j * 120
+        ip = f"198.51.100.{j + 1}"
+        user = f"okuser{j}"
+        sample_lines.append(
+            f"type=USER_AUTH msg=audit({ts}.000:{300 + j}): pid={4000 + j} uid=0 auid=1000 "
+            f"ses={50 + j} msg='op=PAM:authentication grantors=pam_unix acct=\"{user}\" "
+            f"exe=\"/usr/sbin/sshd\" hostname={ip} addr={ip} terminal=ssh res=success'"
+        )
+
+    fixture = tmp_path / "auditd_57_record_regression.log"
+    fixture.write_text("\n".join(sample_lines) + "\n", encoding="utf-8")
+
     lines = [ln for ln in fixture.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
     records = [parse_linux_auditd_line(ln, record_index=i + 1) for i, ln in enumerate(lines)]
     assert len(records) == 57

@@ -112,6 +112,19 @@ class InMemoryStore:
             return True
         return False
 
+    def create_signed_upload_url(
+        self,
+        bucket: str,
+        path: str,
+        access_token: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return {
+            "bucket": bucket,
+            "path": path,
+            "token": f"inmem-{uuid.uuid4().hex}",
+            "signed_url": f"memory://storage/{bucket}/{path}",
+        }
+
 
 class SupabaseRestClient:
     """User-scoped PostgREST & Storage REST client preserving Supabase RLS."""
@@ -245,6 +258,36 @@ class SupabaseRestClient:
             timeout=15.0,
         )
         return resp.status_code in (200, 204)
+
+    def create_signed_upload_url(
+        self,
+        bucket: str,
+        path: str,
+        access_token: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if not access_token:
+            raise ValueError("User access token is required for RLS-enforced signed upload URLs.")
+        headers = {
+            "apikey": self.anon_key,
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        }
+        resp = httpx.post(
+            f"{self.url}/storage/v1/object/upload/sign/{bucket}/{path}",
+            headers=headers,
+            json={},
+            timeout=15.0,
+        )
+        resp.raise_for_status()
+        payload = resp.json() if resp.content else {}
+        rel_url = str(payload.get("url") or "")
+        signed_url = f"{self.url}/storage/v1{rel_url}" if rel_url.startswith("/") else rel_url
+        return {
+            "bucket": bucket,
+            "path": path,
+            "token": payload.get("token"),
+            "signed_url": signed_url,
+        }
 
 
 def get_store():
