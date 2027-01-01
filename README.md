@@ -1,4 +1,4 @@
-# Cyber Black Sentinel
+# 🛡️Cyber Black Sentinel
 ### Centralized Security Operations & Threat Management Platform
 
 **Cyber Black Sentinel** is a centralized, web-based Security Operations Center (SOC) platform designed to streamline security monitoring, log analysis, threat detection, threat intelligence, incident investigation, and security reporting within a unified environment.
