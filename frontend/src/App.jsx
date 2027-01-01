@@ -19,6 +19,7 @@ const DecodePage = lazy(() => import('./pages/DecodePage.jsx'));
 const IncidentManagementPage = lazy(() => import('./pages/IncidentManagementPage.jsx'));
 const IncidentInvestigationPage = lazy(() => import('./pages/IncidentInvestigationPage.jsx'));
 const AutomationReportsPage = lazy(() => import('./pages/AutomationReportsPage.jsx'));
+const ReportDetailPage = lazy(() => import('./pages/ReportDetailPage.jsx'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
 
@@ -106,6 +107,30 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <AutomationReportsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/documentation"
+                element={
+                  <ProtectedRoute>
+                    <AutomationReportsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/reports/:reportId"
+                element={
+                  <ProtectedRoute>
+                    <ReportDetailPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/documentation/:reportId"
+                element={
+                  <ProtectedRoute>
+                    <ReportDetailPage />
                   </ProtectedRoute>
                 }
               />

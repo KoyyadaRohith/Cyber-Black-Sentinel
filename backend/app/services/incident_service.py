@@ -641,12 +641,15 @@ class IncidentService:
                 unprocessed_logs += 1
 
             ev_sev_raw = str(canonical.get("severity") or "informational").lower()
-            if ev_findings or ev_sev_raw not in ("informational", ""):
-                ev_sev = ev_sev_raw.capitalize()
-                ev_rank = _SEVERITY_RANK.get(ev_sev_raw, -1)
+            if det_status == "Suspicious":
+                sev_norm = ev_sev_raw if ev_sev_raw in _SEVERITY_RANK else "medium"
+                ev_sev = sev_norm.capitalize()
+                ev_rank = _SEVERITY_RANK.get(sev_norm, -1)
                 if ev_rank > highest_rank:
                     highest_rank = ev_rank
                     highest_sev = ev_sev
+            elif det_status == "Normal":
+                ev_sev = "N/A"
             else:
                 ev_sev = "N/A"
 
@@ -704,13 +707,6 @@ class IncidentService:
                     "raw_event": ev.get("raw_event") or {},
                 }
             )
-
-        for f in findings:
-            f_sev = str(f.get("severity") or "").lower()
-            rank = _SEVERITY_RANK.get(f_sev, -1)
-            if rank > highest_rank:
-                highest_rank = rank
-                highest_sev = f_sev.capitalize()
 
         total_logs = len(log_records)
         if suspicious_logs > 0:

@@ -33,14 +33,14 @@ class StorageRepository:
 
     @staticmethod
     def download_report(storage_path: str, user_id: str, access_token: Optional[str] = None) -> Optional[bytes]:
-        if not storage_path.startswith(f"{user_id}/"):
+        if not storage_path or not storage_path.startswith(f"{user_id}/"):
             return None
         bucket = current_app.config.get("SUPABASE_STORAGE_REPORTS_BUCKET", "security-reports")
         return get_store().download_bytes(bucket, storage_path, access_token=access_token)
 
     @staticmethod
     def delete_report_file(storage_path: str, user_id: str, access_token: Optional[str] = None) -> bool:
-        if not storage_path.startswith(f"{user_id}/"):
+        if not storage_path or not storage_path.startswith(f"{user_id}/"):
             return False
         bucket = current_app.config.get("SUPABASE_STORAGE_REPORTS_BUCKET", "security-reports")
         return get_store().delete_object(bucket, storage_path, access_token=access_token)

@@ -84,12 +84,17 @@ def classify_persisted_event(
                 persisted_cls = None
                 persisted_eval = "partial_ml_unavailable"
 
-        # Derive highest severity across persisted norm.severity & linked findings (without changing classification)
-        best_sev = persisted_sev if persisted_sev in sev_rank else "informational"
-        for f in findings:
-            fs = str(f.get("severity") or "").lower()
-            if sev_rank.get(fs, -1) > sev_rank.get(best_sev, -1):
-                best_sev = fs
+        # Derive highest severity across persisted norm.severity & linked findings (without changing classification).
+        # Normal events with no matched rules and no linked findings must NOT inherit stale supplementary
+        # PU-RF risk tiers (e.g. High/Critical) as their final detection severity.
+        if str(persisted_cls).lower() == "normal" and not rules and not findings:
+            best_sev = "informational"
+        else:
+            best_sev = persisted_sev if persisted_sev in sev_rank else "informational"
+            for f in findings:
+                fs = str(f.get("severity") or "").lower()
+                if sev_rank.get(fs, -1) > sev_rank.get(best_sev, -1):
+                    best_sev = fs
         return {
             "classification": persisted_cls,
             "detection_source": persisted_source,
@@ -341,6 +346,7 @@ class LogService:
                         "primary_model_version": (logx_det.get("model_metadata") or {}).get("model_version") or "1.0.0",
                         "rf_score": rf_score,
                         "rf_tier": rf_tier,
+                        "rf_risk_level": str(logx_det.get("risk_level") or "").lower() or None,
                         "rf_prediction": rf_pred_label,
                         "rf_role": "supplementary_evidence",
                         "applied_threshold": 0.5,
@@ -459,17 +465,17 @@ class LogService:
 
                 sev_rank = {"informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
                 event_severity = "informational"
-                if logx_det is not None:
-                    lvl = str(logx_det.get("risk_level") or "low").lower()
-                    event_severity = lvl if lvl in sev_rank else "low"
-                elif has_rules:
+                if has_rules:
                     for rm in rec_rules:
                         s = str(rm.get("severity") or "medium").lower()
                         if sev_rank.get(s, 0) > sev_rank.get(event_severity, 0):
                             event_severity = s
-                elif ml_is_anomalous:
+                if ml_is_anomalous:
                     s = str(pred.get("priority_tier") or "medium").lower()
-                    event_severity = s if s in sev_rank else "medium"
+                    if sev_rank.get(s, 0) > sev_rank.get(event_severity, 0):
+                        event_severity = s if s in sev_rank else "medium"
+                if str(classification or "").lower() == "normal":
+                    event_severity = "informational"
 
                 event_rows.append(
                     {

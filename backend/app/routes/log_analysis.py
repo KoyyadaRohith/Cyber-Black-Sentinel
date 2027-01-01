@@ -8,7 +8,7 @@ from flask import Blueprint, Response, g, request
 from app.middleware.authentication import require_auth
 from app.repositories.log_repository import LogRepository
 from app.repositories.storage_repository import StorageRepository
-from app.services.log_service import LogService
+from app.services.log_service import LogService, classify_persisted_event
 from app.services.report_service import ReportService
 from app.utils.pagination import paginate_list, parse_pagination
 from app.utils.responses import error_response, success_response
@@ -175,6 +175,29 @@ def get_analysis_events(job_id: str):
         return error_response("Analysis job not found.", 404, "NOT_FOUND")
     page, limit = parse_pagination(request)
     events = LogRepository.list_events(job_id, g.current_user_id, access_token=g.current_access_token)
+    findings = LogRepository.list_findings(job_id, g.current_user_id, access_token=g.current_access_token)
+    findings_by_event: Dict[str, List[Dict[str, Any]]] = {}
+    for f in findings:
+        eid = f.get("log_event_id")
+        if eid:
+            findings_by_event.setdefault(str(eid), []).append(f)
+
+    # Canonicalize every event through classify_persisted_event so Analysed Logs,
+    # Security Findings, and Incident Management always agree 100% on status & severity.
+    enriched_events: List[Dict[str, Any]] = []
+    for ev in events:
+        ev_id_key = str(ev.get("id") or "")
+        canonical = classify_persisted_event(ev, findings_by_event.get(ev_id_key, []))
+        norm = dict(ev.get("normalised_event") or {})
+        norm["detection_classification"] = canonical["classification"]
+        norm["detection_source"] = canonical["detection_source"]
+        norm["detection_reason"] = canonical["detection_reason"]
+        norm["evaluation_status"] = canonical["evaluation_status"]
+        norm["severity"] = canonical["severity"]
+        copy_ev = dict(ev)
+        copy_ev["normalised_event"] = norm
+        enriched_events.append(copy_ev)
+    events = enriched_events
 
     q = (request.args.get("search") or "").strip().lower()
     date_from = (request.args.get("date_from") or "").strip()
@@ -289,6 +312,28 @@ def export_findings_raw(job_id: str):
 
     findings = LogRepository.list_findings(job_id, g.current_user_id, access_token=g.current_access_token)
     events = LogRepository.list_events(job_id, g.current_user_id, access_token=g.current_access_token)
+    findings_by_event: Dict[str, List[Dict[str, Any]]] = {}
+    for f in findings:
+        eid = f.get("log_event_id")
+        if eid:
+            findings_by_event.setdefault(str(eid), []).append(f)
+
+    # Canonicalize every event through classify_persisted_event so Analysed Logs,
+    # Security Findings, and Incident Management always agree 100% on status & severity.
+    enriched_events: List[Dict[str, Any]] = []
+    for ev in events:
+        ev_id_key = str(ev.get("id") or "")
+        canonical = classify_persisted_event(ev, findings_by_event.get(ev_id_key, []))
+        norm = dict(ev.get("normalised_event") or {})
+        norm["detection_classification"] = canonical["classification"]
+        norm["detection_source"] = canonical["detection_source"]
+        norm["detection_reason"] = canonical["detection_reason"]
+        norm["evaluation_status"] = canonical["evaluation_status"]
+        norm["severity"] = canonical["severity"]
+        copy_ev = dict(ev)
+        copy_ev["normalised_event"] = norm
+        enriched_events.append(copy_ev)
+    events = enriched_events
     ev_by_id = {e["id"]: e for e in events if e.get("id")}
 
     safe_base = str(job.get("original_filename") or job_id).rsplit(".", 1)[0]
@@ -379,6 +424,28 @@ def export_analysis_pdf(job_id: str):
 
     events = LogRepository.list_events(job_id, g.current_user_id, access_token=g.current_access_token)
     findings = LogRepository.list_findings(job_id, g.current_user_id, access_token=g.current_access_token)
+    findings_by_event: Dict[str, List[Dict[str, Any]]] = {}
+    for f in findings:
+        eid = f.get("log_event_id")
+        if eid:
+            findings_by_event.setdefault(str(eid), []).append(f)
+
+    # Canonicalize every event through classify_persisted_event so Analysed Logs,
+    # Security Findings, and Incident Management always agree 100% on status & severity.
+    enriched_events: List[Dict[str, Any]] = []
+    for ev in events:
+        ev_id_key = str(ev.get("id") or "")
+        canonical = classify_persisted_event(ev, findings_by_event.get(ev_id_key, []))
+        norm = dict(ev.get("normalised_event") or {})
+        norm["detection_classification"] = canonical["classification"]
+        norm["detection_source"] = canonical["detection_source"]
+        norm["detection_reason"] = canonical["detection_reason"]
+        norm["evaluation_status"] = canonical["evaluation_status"]
+        norm["severity"] = canonical["severity"]
+        copy_ev = dict(ev)
+        copy_ev["normalised_event"] = norm
+        enriched_events.append(copy_ev)
+    events = enriched_events
     summary_meta = job.get("summary") or {}
 
     if report_type == "Log Analysis Summary PDF":

@@ -78,6 +78,28 @@ export async function generateReport(payload) {
   return data?.data ?? data;
 }
 
+export async function previewCustomReport(payload) {
+  const { data } = await apiClient.post('/api/v1/reports/preview', payload);
+  return data?.data ?? data;
+}
+
+export async function generateCustomReport(payload) {
+  const { data } = await apiClient.post('/api/v1/reports/generate-custom', payload, {
+    timeout: 60000,
+  });
+  return data?.data ?? data;
+}
+
+export async function fetchReportDetail(reportId) {
+  const { data } = await apiClient.get(`/api/v1/reports/${reportId}`);
+  return data?.data ?? data;
+}
+
+export async function fetchReportHistory(params = {}) {
+  const { data } = await apiClient.get('/api/v1/reports/history', { params });
+  return data?.data ?? [];
+}
+
 export async function uploadPdfReport(file, reportCategory = 'custom', onProgress) {
   const formData = new FormData();
   formData.append('file', file);

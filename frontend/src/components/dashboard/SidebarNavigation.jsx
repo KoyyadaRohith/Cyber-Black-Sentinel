@@ -16,7 +16,7 @@ export const MAIN_MODULE_ITEMS = [
   { id: 'threat-intelligence', label: 'Threat Intelligence', icon: Globe, implemented: true },
   { id: 'decode', label: 'Decode', icon: Code2, implemented: true },
   { id: 'incident-management', label: 'Incident Management', icon: AlertTriangle, implemented: false },
-  { id: 'automation-reports', label: 'Automation & Reports', icon: BarChart3, implemented: false },
+  { id: 'automation-reports', label: 'Documentation', icon: BarChart3, implemented: true },
 ];
 
 export const SYSTEM_ITEMS = [

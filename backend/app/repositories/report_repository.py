@@ -19,6 +19,21 @@ class ReportRepository:
         return rows[0] if rows else None
 
     @staticmethod
+    def update_report(
+        report_id: str,
+        user_id: str,
+        updates: Dict[str, Any],
+        access_token: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        rows = get_store().update(
+            "security_reports",
+            {"id": report_id, "user_id": user_id},
+            updates,
+            access_token=access_token,
+        )
+        return rows[0] if rows else None
+
+    @staticmethod
     def list_reports(user_id: str, access_token: Optional[str] = None) -> List[Dict[str, Any]]:
         rows = get_store().select("security_reports", {"user_id": user_id}, access_token=access_token)
         return sorted(rows, key=lambda r: r.get("created_at", ""), reverse=True)

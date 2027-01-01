@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Eye, History, Search, Trash2, X } from 'lucide-react';
+import { History, Search, Trash2 } from 'lucide-react';
 import {
   clearDecodeHistory,
 } from '../../services/decode/decodeStorageService.js';
 
 export default function DecodeHistoryPanel({ items = [], onChange }) {
   const [search, setSearch] = useState('');
-  const [viewing, setViewing] = useState(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
   const filtered = useMemo(() => {
@@ -24,7 +23,6 @@ export default function DecodeHistoryPanel({ items = [], onChange }) {
   const handleClearAll = () => {
     const next = clearDecodeHistory();
     onChange?.(next);
-    setViewing(null);
     setConfirmClear(false);
   };
 
@@ -77,8 +75,7 @@ export default function DecodeHistoryPanel({ items = [], onChange }) {
               <tr className="border-b border-blue-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-white/10 dark:text-slate-400">
                 <th className="pb-2.5 pr-4">Operation</th>
                 <th className="pb-2.5 pr-4">Tool</th>
-                <th className="pb-2.5 pr-4">Date / Time</th>
-                <th className="pb-2.5">Actions</th>
+                <th className="pb-2.5">Date / Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">
@@ -86,18 +83,8 @@ export default function DecodeHistoryPanel({ items = [], onChange }) {
                 <tr key={it.id} className="hover:bg-[#F5F8FF]/85 dark:hover:bg-white/5">
                   <td className="py-3 pr-4 font-semibold text-[#0b1736] dark:text-white">{it.operation}</td>
                   <td className="py-3 pr-4 text-slate-600 dark:text-slate-300">{it.tool}</td>
-                  <td className="py-3 pr-4 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                  <td className="py-3 whitespace-nowrap text-slate-500 dark:text-slate-400">
                     {it.createdAt ? new Date(it.createdAt).toLocaleString() : '—'}
-                  </td>
-                  <td className="py-3 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => setViewing(it)}
-                      className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#0866E9] hover:underline dark:text-[#43D9F5]"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      <span>View</span>
-                    </button>
                   </td>
                 </tr>
               ))}
@@ -105,43 +92,6 @@ export default function DecodeHistoryPanel({ items = [], onChange }) {
           </table>
         )}
       </div>
-
-      {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-blue-200 bg-white shadow-2xl dark:border-[#087BFF]/35 dark:bg-[#061329]">
-            <div className="flex items-center justify-between border-b border-blue-100 px-5 py-4 dark:border-[#087BFF]/25">
-              <h3 className="text-base font-bold text-[#0b1736] dark:text-white">Operation Metadata</h3>
-              <button
-                type="button"
-                onClick={() => setViewing(null)}
-                aria-label="Close operation metadata"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 dark:hover:bg-[#0D2545]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="space-y-3 p-5 text-xs">
-              <div className="rounded-xl bg-[#F5F8FF] p-3 dark:bg-[#0B1932]">
-                <p className="text-[10px] font-semibold uppercase text-slate-500">Tool</p>
-                <p className="mt-0.5 font-bold text-[#0b1736] dark:text-white">{viewing.tool}</p>
-              </div>
-              <div className="rounded-xl bg-[#F5F8FF] p-3 dark:bg-[#0B1932]">
-                <p className="text-[10px] font-semibold uppercase text-slate-500">Operation</p>
-                <p className="mt-0.5 font-bold text-[#0b1736] dark:text-white">{viewing.operation}</p>
-              </div>
-              <div className="rounded-xl bg-[#F5F8FF] p-3 dark:bg-[#0B1932]">
-                <p className="text-[10px] font-semibold uppercase text-slate-500">Date / Time</p>
-                <p className="mt-0.5 font-bold text-[#0b1736] dark:text-white">
-                  {viewing.createdAt ? new Date(viewing.createdAt).toLocaleString() : '—'}
-                </p>
-              </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                For security, raw inputs, decrypted content, passphrases, and encryption keys are never saved in history.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {confirmClear && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">

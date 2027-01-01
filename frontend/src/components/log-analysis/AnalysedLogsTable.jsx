@@ -41,7 +41,7 @@ const DETECTION_PILL = {
   high: 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300',
   medium: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
   low: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
-  informational: 'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300',
+  informational: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
   unassessed: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
 };
 
@@ -106,14 +106,15 @@ function deriveDisplayStatus(det) {
 }
 
 function deriveDetectionLevel(det) {
+  if (deriveDisplayStatus(det) !== 'Suspicious') {
+    return { key: 'low', label: 'Low' };
+  }
   const sev = String(det?.severity || '').toLowerCase();
   if (sev === 'critical') return { key: 'critical', label: 'Critical' };
   if (sev === 'high') return { key: 'high', label: 'High' };
   if (sev === 'medium') return { key: 'medium', label: 'Medium' };
   if (sev === 'low') return { key: 'low', label: 'Low' };
-  return deriveDisplayStatus(det) === 'Suspicious'
-    ? { key: 'medium', label: 'Medium' }
-    : { key: 'informational', label: 'Low' };
+  return { key: 'medium', label: 'Medium' };
 }
 
 export default function AnalysedLogsTable({ job, onSelectEvent, onBack }) {

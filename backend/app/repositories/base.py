@@ -190,6 +190,8 @@ class SupabaseRestClient:
             timeout=15.0,
         )
         resp.raise_for_status()
+        if resp.status_code == 204 or not (resp.content or b"").strip():
+            return 1
         data = resp.json()
         return len(data) if isinstance(data, list) else 0
 

@@ -124,9 +124,14 @@ export default function AnalysisHistoryTable({
         jobs.map(async (j) => {
           try {
             const st = await fetchJobEventStats(j.id);
-            next[j.id] = { suspicious: st.suspicious, normal: st.normal, risk: st.suspicious };
+            next[j.id] = {
+              suspicious: st.suspicious,
+              normal: st.normal,
+              risk: st.suspicious,
+              highestSeverity: st.highestSeverity || (st.suspicious > 0 ? 'medium' : 'low'),
+            };
           } catch {
-            next[j.id] = { suspicious: 0, normal: 0, risk: 0 };
+            next[j.id] = { suspicious: 0, normal: 0, risk: 0, highestSeverity: 'low' };
           }
         })
       );
@@ -301,15 +306,30 @@ export default function AnalysisHistoryTable({
                             </td>
                             <td className="py-3.5 pr-4">
                               {rc ? (
-                                <span
-                                  className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                                    rc.risk > 0
-                                      ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
-                                      : 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
-                                  }`}
-                                >
-                                  {rc.risk > 0 ? `High (${rc.risk})` : 'Low'}
-                                </span>
+                                (() => {
+                                  const sev = String(rc.highestSeverity || 'low').toLowerCase();
+                                  const cls =
+                                    sev === 'critical'
+                                      ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300'
+                                      : sev === 'high'
+                                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+                                        : sev === 'medium'
+                                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                                          : 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300';
+                                  const lbl =
+                                    sev === 'critical'
+                                      ? `Critical (${rc.risk})`
+                                      : sev === 'high'
+                                        ? `High (${rc.risk})`
+                                        : sev === 'medium'
+                                          ? `Medium (${rc.risk})`
+                                          : 'Low';
+                                  return (
+                                    <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${cls}`}>
+                                      {lbl}
+                                    </span>
+                                  );
+                                })()
                               ) : (
                                 '—'
                               )}
@@ -340,14 +360,16 @@ export default function AnalysisHistoryTable({
                     {!hideActions && (
                       <td className="py-3.5 whitespace-nowrap">
                         <div className="inline-flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => handleViewDetails(j)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0866E9] hover:underline dark:text-[#43D9F5]"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                            <span>View Details</span>
-                          </button>
+                          {onSelectJob && (
+                            <button
+                              type="button"
+                              onClick={() => handleViewDetails(j)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0866E9] hover:underline dark:text-[#43D9F5]"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              <span>Inspect</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             disabled={deletingId === j.id}

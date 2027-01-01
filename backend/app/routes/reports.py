@@ -43,6 +43,53 @@ def generate_report():
         return error_response(str(exc), 400, "VALIDATION_ERROR")
 
 
+@reports_bp.post("/reports/preview")
+@require_auth
+def preview_custom_report():
+    body = request.get_json(silent=True) or {}
+    try:
+        preview = ReportService.build_custom_report_data(
+            user_id=g.current_user_id,
+            payload=body,
+            access_token=g.current_access_token,
+        )
+        preview.pop("sections", None)
+        return success_response(preview, "Report preview computed.")
+    except ValueError as exc:
+        return error_response(str(exc), 400, "VALIDATION_ERROR")
+
+
+@reports_bp.post("/reports/generate-custom")
+@require_auth
+def generate_custom_report():
+    body = request.get_json(silent=True) or {}
+    try:
+        report = ReportService.generate_custom_report(
+            user_id=g.current_user_id,
+            payload=body,
+            access_token=g.current_access_token,
+        )
+        return success_response(report, "Documentation report generated successfully.", status_code=201)
+    except ValueError as exc:
+        return error_response(str(exc), 400, "VALIDATION_ERROR")
+
+
+@reports_bp.get("/reports/history")
+@require_auth
+def get_reports_history():
+    rows = ReportService.list_history(
+        user_id=g.current_user_id,
+        search=request.args.get("search"),
+        activity_type=request.args.get("activity_type"),
+        source_module=request.args.get("source_module"),
+        status=request.args.get("status"),
+        date_from=request.args.get("date_from"),
+        date_to=request.args.get("date_to"),
+        access_token=g.current_access_token,
+    )
+    return success_response(rows, "Documentation history retrieved.")
+
+
 @reports_bp.get("/reports/overview")
 @require_auth
 def get_reports_overview():
@@ -104,7 +151,7 @@ def download_report(report_id: str):
     return Response(
         content,
         mimetype="application/pdf",
-        headers={"Content-Disposition": f'{disposition}; filename="{rep["report_name"]}.pdf"'},
+        headers={"Content-Disposition": f'{disposition}; filename="Cyber_Black_Sentinel_{rep["report_name"].replace(" ", "_")}_{rep["id"][:8]}.pdf"'},
     )
 
 
@@ -121,6 +168,12 @@ def delete_report(report_id: str):
             "Report is referenced as a source document by another consolidated report and cannot be deleted directly.",
             409,
             "REPORT_REFERENCED",
+        )
+    if outcome["status"] == "db_delete_failed":
+        return error_response(
+            outcome.get("error") or "Unable to delete report — DELETE RLS policy may be missing on security_reports.",
+            403,
+            "DELETE_FAILED",
         )
     return success_response(outcome, "Report deleted successfully.")
 

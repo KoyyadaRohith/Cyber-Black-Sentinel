@@ -106,9 +106,12 @@ export default function LogAnalysisPage() {
         recent.map(async (j) => {
           try {
             const st = await fetchJobEventStats(j.id);
-            next[j.id] = st.suspicious;
+            next[j.id] = {
+              suspicious: st.suspicious,
+              highestSeverity: st.highestSeverity || (st.suspicious > 0 ? 'medium' : 'low'),
+            };
           } catch {
-            next[j.id] = 0;
+            next[j.id] = { suspicious: 0, highestSeverity: 'low' };
           }
         })
       );
@@ -188,7 +191,7 @@ export default function LogAnalysisPage() {
           </nav>
 
           {/* Hero Banner */}
-          <section className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-r from-[#071530] via-[#0B224B] to-[#083B7A] p-5 text-white shadow-md dark:border-[#087BFF]/35">
+          <section className="cbs-module-banner relative overflow-hidden rounded-2xl border border-blue-200/80 p-5 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -379,7 +382,25 @@ export default function LogAnalysisPage() {
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                         {allJobs.slice(0, 5).map((j) => {
-                          const susp = recentRiskCounts[j.id];
+                          const entry = recentRiskCounts[j.id];
+                          const susp = entry?.suspicious;
+                          const sev = String(entry?.highestSeverity || 'low').toLowerCase();
+                          const sevCls =
+                            sev === 'critical'
+                              ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300'
+                              : sev === 'high'
+                                ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+                                : sev === 'medium'
+                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                                  : 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300';
+                          const sevLabel =
+                            sev === 'critical'
+                              ? 'Critical'
+                              : sev === 'high'
+                                ? 'High'
+                                : sev === 'medium'
+                                  ? 'Medium'
+                                  : 'Low';
                           return (
                             <tr key={j.id} className="hover:bg-[#F5F8FF]/80 dark:hover:bg-white/5">
                               <td className="truncate py-2.5 pr-2 font-semibold text-[#0b1736] dark:text-white" title={j.original_filename}>
@@ -390,14 +411,8 @@ export default function LogAnalysisPage() {
                               </td>
                               <td className="py-2.5 pr-2 whitespace-nowrap">
                                 {susp !== undefined ? (
-                                  <span
-                                    className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                      susp > 0
-                                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
-                                        : 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
-                                    }`}
-                                  >
-                                    {susp > 0 ? 'High' : 'Low'}
+                                  <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${sevCls}`}>
+                                    {sevLabel}
                                   </span>
                                 ) : (
                                   '—'

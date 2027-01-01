@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, ChevronRight, Loader2, PlusCircle, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Calendar, ChevronRight, Loader2, PlusCircle } from 'lucide-react';
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx';
 import IncidentOverviewCards from '../components/incidents/IncidentOverviewCards.jsx';
 import IncidentTable from '../components/incidents/IncidentTable.jsx';
@@ -139,16 +139,30 @@ export default function IncidentManagementPage() {
         </nav>
 
         {/* Hero Banner */}
-        <section className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-r from-[#071530] via-[#0B224B] to-[#083B7A] p-5 text-white shadow-md dark:border-[#087BFF]/35">
+        <section className="cbs-module-banner relative overflow-hidden rounded-2xl border border-blue-200/80 p-5 shadow-md">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                <ShieldAlert className="h-6 w-6 text-[#43D9F5]" />
-                <span>Incident Management</span>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Incident <span className="text-[#43D9F5]">Management</span>
               </h1>
               <p className="mt-1 text-xs text-blue-100/90 sm:text-sm">
                 Create, investigate, track and manage logset-linked security incidents.
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-blue-200/90">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-[#43D9F5]" />
+                  <span>
+                    {new Date().toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </span>
+                </span>
+                <span>|</span>
+                <span>Logset-Linked Security Incidents &amp; Investigation</span>
+              </div>
             </div>
 
             <button

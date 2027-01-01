@@ -5,10 +5,11 @@ import io
 from typing import Any, Dict, List
 from xml.sax.saxutils import escape
 from pypdf import PdfReader
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 def _draw_footer(canvas, doc):
@@ -41,6 +42,21 @@ class PDFService:
         doc._cbs_footer_label = f"Cyber Black Sentinel  |  {str(title or 'Report')[:70]}  |  {generated_at}"
 
         styles = getSampleStyleSheet()
+        cell_style = ParagraphStyle(
+            "CBSCell",
+            parent=styles["Normal"],
+            fontSize=6.8,
+            leading=8.5,
+            wordWrap="CJK",
+        )
+        hdr_style = ParagraphStyle(
+            "CBSHdr",
+            parent=styles["Normal"],
+            fontSize=7.0,
+            leading=8.5,
+            fontName="Helvetica-Bold",
+            textColor=colors.white,
+        )
         story = [
             Paragraph(f"Cyber Black Sentinel – {safe_title}", styles["Title"]),
             Paragraph(f"Generated (UTC): {escape(generated_at)}", styles["Normal"]),
@@ -50,8 +66,41 @@ class PDFService:
         for sec in sections:
             heading = escape(str(sec.get("heading", "Section")))
             body = sec.get("body", "")
+            table_data = sec.get("table")
             story.append(Paragraph(heading, styles["Heading2"]))
-            if isinstance(body, list):
+            if isinstance(table_data, dict) and table_data.get("headers") and table_data.get("rows"):
+                headers = [str(h) for h in table_data["headers"]]
+                rows = table_data["rows"]
+                data = [[Paragraph(escape(h), hdr_style) for h in headers]]
+                for row in rows:
+                    data.append([Paragraph(escape(str(c if c is not None else "—")), cell_style) for c in row])
+                avail_w = letter[0] - 1.5 * inch
+                col_widths = table_data.get("col_widths")
+                if not col_widths or len(col_widths) != len(headers):
+                    if len(headers) == 8:
+                        # #, Timestamp, Source IP, Destination IP, User, Event, Status, Severity
+                        fracs = [0.05, 0.21, 0.14, 0.14, 0.10, 0.16, 0.11, 0.09]
+                        col_widths = [avail_w * f for f in fracs]
+                    else:
+                        col_widths = [avail_w / len(headers)] * len(headers)
+                tbl = Table(data, colWidths=col_widths, repeatRows=1)
+                tbl.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0B224B")),
+                            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F8FF")]),
+                            ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD5E1")),
+                            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                            ("TOPPADDING", (0, 0), (-1, -1), 4),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                        ]
+                    )
+                )
+                story.append(tbl)
+            elif isinstance(body, list):
                 for item in body:
                     story.append(Paragraph(f"• {escape(str(item))}", styles["Normal"]))
             else:

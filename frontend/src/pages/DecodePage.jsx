@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Bookmark,
+  Calendar,
   Check,
   ChevronRight,
   Clock,
-  Code2,
   Copy,
   Download,
   FileCode2,
@@ -133,22 +133,26 @@ export default function DecodePage() {
           </nav>
 
           {/* Hero Banner */}
-          <section className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-r from-[#071530] via-[#0B224B] to-[#083B7A] p-4 text-white shadow-md dark:border-[#087BFF]/35">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <section className="cbs-module-banner relative overflow-hidden rounded-2xl border border-blue-200/80 p-5 shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                  <Code2 className="h-6 w-6 text-[#43D9F5]" />
-                  <span>Decode</span>
+                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  Decode
                 </h1>
-                <p className="mt-0.5 text-xs text-blue-100/90 sm:text-sm">
+                <p className="mt-1 text-xs text-blue-100/90 sm:text-sm">
                   Encode, decode and analyse security data using integrated local processing tools.
                 </p>
-                <p className="mt-1.5 text-[11px] text-blue-200/90">
-                  {todayFormatted} &nbsp;|&nbsp; Local Browser Cryptography &amp; Analysis
-                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-blue-200/90">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-[#43D9F5]" />
+                    <span>{todayFormatted}</span>
+                  </span>
+                  <span>|</span>
+                  <span>Local Browser Cryptography &amp; Analysis</span>
+                </div>
               </div>
 
-              <div className="rounded-xl border border-emerald-400/35 bg-emerald-950/40 px-3.5 py-2 text-xs backdrop-blur-md">
+              <div className="rounded-xl border border-emerald-400/35 bg-emerald-950/40 px-4 py-2.5 text-xs backdrop-blur-md">
                 <p className="flex items-center gap-1.5 font-semibold text-emerald-300">
                   <ShieldCheck className="h-4 w-4" />
                   <span>100% Local Processing</span>

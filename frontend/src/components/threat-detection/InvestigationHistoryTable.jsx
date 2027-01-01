@@ -97,8 +97,7 @@ export default function InvestigationHistoryTable({
                 <th className="pb-2.5 pr-3">Type</th>
                 <th className="pb-2.5 pr-3">Investigation Title</th>
                 <th className="pb-2.5 pr-3">Result Summary</th>
-                <th className="pb-2.5 pr-3">Status</th>
-                <th className="pb-2.5">Action</th>
+                <th className="pb-2.5">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">
@@ -126,7 +125,7 @@ export default function InvestigationHistoryTable({
                     <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">
                       {inv.result_summary || '—'}
                     </td>
-                    <td className="py-2.5 pr-3 whitespace-nowrap">
+                    <td className="py-2.5 whitespace-nowrap">
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
                           STATUS_STYLE[st] || STATUS_STYLE.pending
@@ -134,16 +133,6 @@ export default function InvestigationHistoryTable({
                       >
                         {st}
                       </span>
-                    </td>
-                    <td className="py-2.5">
-                      <button
-                        type="button"
-                        onClick={() => onOpenInvestigation(inv.id)}
-                        className="inline-flex items-center gap-1 font-semibold text-[#0866E9] hover:underline dark:text-[#43D9F5]"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>View</span>
-                      </button>
                     </td>
                   </tr>
                 );

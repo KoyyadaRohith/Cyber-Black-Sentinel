@@ -8,6 +8,14 @@ import {
 import AnalysisHistoryTable from '../../AnalysisHistoryTable.jsx';
 import EventDetailDrawer from '../../EventDetailDrawer.jsx';
 
+const SEVERITY_PILL = {
+  critical: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300',
+  high: 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300',
+  medium: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+  low: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
+  informational: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
+};
+
 function formatTimestamp(ts) {
   if (!ts) return '—';
   const d = new Date(ts);
@@ -268,9 +276,26 @@ export default function ThreatIntelligenceWorkspace({
                             </span>
                           </td>
                           <td className="py-3.5 pr-4 whitespace-nowrap">
-                            <span className="inline-block rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
-                              High
-                            </span>
+                            {(() => {
+                              const sevKey = String(det.severity || 'medium').toLowerCase();
+                              const sevLabel =
+                                sevKey === 'critical'
+                                  ? 'Critical'
+                                  : sevKey === 'high'
+                                    ? 'High'
+                                    : sevKey === 'medium'
+                                      ? 'Medium'
+                                      : 'Low';
+                              return (
+                                <span
+                                  className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                                    SEVERITY_PILL[sevKey] || SEVERITY_PILL.low
+                                  }`}
+                                >
+                                  {sevLabel}
+                                </span>
+                              );
+                            })()}
                           </td>
                           <td className="max-w-[260px] truncate py-3.5 pr-4 text-slate-600 dark:text-slate-300" title={det.reason || ''}>
                             {det.reason || '—'}

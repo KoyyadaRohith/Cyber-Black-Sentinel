@@ -74,7 +74,7 @@ export default function DashboardLayout({
       title: customMessage ? label : `${label} — Pending Next Module`,
       message:
         customMessage ||
-        `${label} is scheduled for the next implementation checkpoint. All core SOC modules (Dashboard, Log Analysis, Threat Intelligence, Decode, Incident Management, Automation & Reports) are active.`,
+        `${label} is scheduled for the next implementation checkpoint. All core SOC modules (Dashboard, Log Analysis, Threat Intelligence, Decode, Incident Management, Documentation) are active.`,
     });
   };
 

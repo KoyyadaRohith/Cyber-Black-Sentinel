@@ -223,11 +223,18 @@ export function deriveEventClassification(ev) {
         evalStatus = 'partial_ml_unavailable';
       }
     }
+    const rawSeverity = String(norm.severity || 'informational').toLowerCase();
+    // Normal events with no matched rules and no anomaly flag must never inherit
+    // stale supplementary PU-RF risk levels (e.g. High/Critical) as detection severity.
+    const resolvedSeverity =
+      String(cls || '').toLowerCase() === 'normal' && rules.length === 0 && !isAnom
+        ? 'informational'
+        : rawSeverity;
     return {
       classification: cls,
       source: isAuditd && (!norm.detection_source || norm.detection_source === 'none') ? 'rule_based' : (norm.detection_source || 'none'),
       reason: norm.detection_reason || '',
-      severity: (norm.severity || 'informational').toLowerCase(),
+      severity: resolvedSeverity,
       evaluationStatus: evalStatus,
     };
   }
@@ -350,12 +357,13 @@ export function fetchJobEventStats(jobId, { forceRefresh = false } = {}) {
       suspicious: 0,
       normal: 0,
       unprocessed: 0,
+      highestSeverity: 'low',
       suspiciousEvents: [],
     });
   }
   if (!forceRefresh && _jobStatsCache.has(jobId)) {
     const cached = _jobStatsCache.get(jobId);
-    if (cached && typeof cached.unprocessed === 'number') {
+    if (cached && typeof cached.unprocessed === 'number' && typeof cached.highestSeverity === 'string') {
       return Promise.resolve(cached);
     }
   }
@@ -363,11 +371,15 @@ export function fetchJobEventStats(jobId, { forceRefresh = false } = {}) {
     return _jobStatsInFlight.get(jobId);
   }
 
+  const SEV_RANK = { informational: 0, low: 1, medium: 2, high: 3, critical: 4 };
+
   const promise = (async () => {
     let total = 0;
     let suspicious = 0;
     let normal = 0;
     let unprocessed = 0;
+    let highestSeverity = 'low';
+    let highestRank = -1;
     const suspiciousEvents = [];
     const seenIds = new Set();
     let page = 1;
@@ -388,6 +400,12 @@ export function fetchJobEventStats(jobId, { forceRefresh = false } = {}) {
         if (cls === 'suspicious') {
           suspicious += 1;
           suspiciousEvents.push(ev);
+          const s = String(det?.severity || 'medium').toLowerCase();
+          const r = SEV_RANK[s] ?? 2;
+          if (r > highestRank) {
+            highestRank = r;
+            highestSeverity = s === 'informational' ? 'low' : s;
+          }
         } else if (cls === 'normal') {
           normal += 1;
         } else {
@@ -404,6 +422,7 @@ export function fetchJobEventStats(jobId, { forceRefresh = false } = {}) {
       suspicious,
       normal,
       unprocessed,
+      highestSeverity,
       suspiciousEvents,
     };
     _jobStatsCache.set(jobId, result);
