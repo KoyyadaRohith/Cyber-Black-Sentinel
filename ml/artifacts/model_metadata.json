@@ -1,0 +1,226 @@
+{
+  "generated_at_utc": "2026-12-15T10:55:56.817059+00:00",
+  "learning_paradigm": "unsupervised_anomaly_detection",
+  "disclaimer": "Unsupervised Isolation Forest anomaly scores support analyst prioritization and do not represent verified malicious labels or Sigma rule matches.",
+  "families": {
+    "windows_event_jsonl": {
+      "family": "windows_event_jsonl",
+      "model_type": "IsolationForest",
+      "model_version": "1.0.0",
+      "dataset_fingerprint": "d42108ead24e8a33",
+      "source_file_count": 39,
+      "cleaning_report": {
+        "input_count": 26580,
+        "output_count": 17926,
+        "duplicates_removed": 8654,
+        "invalid_timestamps": 0,
+        "invalid_ips_cleared": 32,
+        "invalid_ports_cleared": 32
+      },
+      "split": {
+        "method": "group_aware_by_source_archive",
+        "train_records": 14675,
+        "holdout_records": 3251,
+        "train_archives": 31,
+        "holdout_archives": 8
+      },
+      "features": {
+        "numeric": [
+          "hour_of_day",
+          "day_of_week",
+          "has_command_line",
+          "cmd_length",
+          "cmd_arg_count",
+          "cmd_entropy",
+          "cmd_special_char_ratio",
+          "has_process",
+          "has_parent_process",
+          "has_network_fields",
+          "is_system_user",
+          "has_granted_access",
+          "message_length",
+          "inter_event_seconds"
+        ],
+        "categorical": [
+          "event_id_cat",
+          "channel_cat",
+          "event_type_cat"
+        ],
+        "feature_order": [
+          "hour_of_day",
+          "day_of_week",
+          "has_command_line",
+          "cmd_length",
+          "cmd_arg_count",
+          "cmd_entropy",
+          "cmd_special_char_ratio",
+          "has_process",
+          "has_parent_process",
+          "has_network_fields",
+          "is_system_user",
+          "has_granted_access",
+          "message_length",
+          "inter_event_seconds",
+          "event_id_cat",
+          "channel_cat",
+          "event_type_cat"
+        ]
+      },
+      "thresholds": {
+        "p05_medium_anomaly": 0.0,
+        "p01_high_anomaly": -0.08333293710791012
+      },
+      "train_score_distribution": {
+        "count": 14675,
+        "mean": 0.02722431953172779,
+        "std": 0.018120638482297145,
+        "min": -0.11896023388860744,
+        "p01": -0.08333293710791012,
+        "p05": 0.0,
+        "p10": 0.011282575555188579,
+        "p50": 0.030294593766512,
+        "p95": 0.04436874298162053,
+        "max": 0.07666883165716437,
+        "flagged_pct_at_train_p05": 5.151618398637138
+      },
+      "holdout_score_distribution": {
+        "count": 3251,
+        "mean": 0.02468787520108699,
+        "std": 0.016219854664417485,
+        "min": -0.11970413312415684,
+        "p01": -0.06785131222705829,
+        "p05": 0.007623503681143007,
+        "p10": 0.012574903272389137,
+        "p50": 0.025465547585021675,
+        "p95": 0.04202721867710624,
+        "max": 0.06545213878327799,
+        "flagged_pct_at_train_p05": 2.9529375576745616
+      },
+      "stability": {
+        "spearman_seed_42_vs_7": 0.7085489248594651,
+        "spearman_seed_42_vs_123": 0.8366332519787701,
+        "top5pct_jaccard_42_vs_7": 0.2981132075471698,
+        "top5pct_jaccard_42_vs_123": 0.2360655737704918
+      },
+      "contamination_sensitivity_holdout_flagged_pct": {
+        "0.02": 1.353429713934174,
+        "0.05": 2.9529375576745616,
+        "0.1": 6.890187634573977
+      },
+      "artifact_file": "windows_event_jsonl_pipeline.joblib"
+    },
+    "zeek_jsonl": {
+      "family": "zeek_jsonl",
+      "model_type": "IsolationForest",
+      "model_version": "1.0.0",
+      "dataset_fingerprint": "4607af6eb562e4d6",
+      "source_file_count": 103,
+      "cleaning_report": {
+        "input_count": 13349,
+        "output_count": 4257,
+        "duplicates_removed": 9092,
+        "invalid_timestamps": 0,
+        "invalid_ips_cleared": 0,
+        "invalid_ports_cleared": 0
+      },
+      "split": {
+        "method": "group_aware_by_source_archive",
+        "train_records": 1728,
+        "holdout_records": 2529,
+        "train_archives": 8,
+        "holdout_archives": 2
+      },
+      "features": {
+        "numeric": [
+          "hour_of_day",
+          "day_of_week",
+          "inter_event_seconds",
+          "source_port",
+          "destination_port",
+          "is_well_known_dst_port",
+          "is_internal_orig",
+          "is_internal_resp",
+          "duration",
+          "orig_bytes",
+          "resp_bytes",
+          "orig_pkts",
+          "resp_pkts",
+          "bytes_ratio",
+          "history_len"
+        ],
+        "categorical": [
+          "stream_cat",
+          "protocol_cat",
+          "service_cat",
+          "conn_state_cat"
+        ],
+        "feature_order": [
+          "hour_of_day",
+          "day_of_week",
+          "inter_event_seconds",
+          "source_port",
+          "destination_port",
+          "is_well_known_dst_port",
+          "is_internal_orig",
+          "is_internal_resp",
+          "duration",
+          "orig_bytes",
+          "resp_bytes",
+          "orig_pkts",
+          "resp_pkts",
+          "bytes_ratio",
+          "history_len",
+          "stream_cat",
+          "protocol_cat",
+          "service_cat",
+          "conn_state_cat"
+        ]
+      },
+      "thresholds": {
+        "p05_medium_anomaly": 5.8817967857338616e-18,
+        "p01_high_anomaly": -0.06478889130736298
+      },
+      "train_score_distribution": {
+        "count": 1728,
+        "mean": 0.1166465416897649,
+        "std": 0.054291142061970964,
+        "min": -0.09342725780425032,
+        "p01": -0.06478889130736298,
+        "p05": 5.8817967857338616e-18,
+        "p10": 0.02011297134890102,
+        "p50": 0.13703737404737928,
+        "p95": 0.15740057905347576,
+        "max": 0.15740057905347576,
+        "flagged_pct_at_train_p05": 5.034722222222222
+      },
+      "holdout_score_distribution": {
+        "count": 2529,
+        "mean": 0.03864013630008334,
+        "std": 0.04769901824978213,
+        "min": -0.10671981528330476,
+        "p01": -0.060555999942768154,
+        "p05": -0.02725860636399353,
+        "p10": -0.015578182199116905,
+        "p50": 0.01739821019135457,
+        "p95": 0.09953593883190187,
+        "max": 0.12102516114029088,
+        "flagged_pct_at_train_p05": 21.66864373270067
+      },
+      "stability": {
+        "spearman_seed_42_vs_7": 0.8818280069102272,
+        "spearman_seed_42_vs_123": 0.8970688483881758,
+        "top5pct_jaccard_42_vs_7": 0.6346153846153846,
+        "top5pct_jaccard_42_vs_123": 0.5644171779141104
+      },
+      "contamination_sensitivity_holdout_flagged_pct": {
+        "0.02": 2.056148675365757,
+        "0.05": 21.66864373270067,
+        "0.1": 51.20601028074338
+      },
+      "artifact_file": "zeek_jsonl_pipeline.joblib"
+    }
+  },
+  "unsupported_for_ml_training": {
+    "linux_auditd": "Only 2 small files (680 B and 714 B) present in OTRF; parser supported, ML training deferred until larger Linux dataset is provided."
+  }
+}
