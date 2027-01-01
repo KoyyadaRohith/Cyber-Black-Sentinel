@@ -1,17 +1,17 @@
-
-# 🛡️ Cyber Black Sentinel
+# Cyber Black Sentinel
 ### Centralized Security Operations & Threat Management Platform
 
-Cyber Black Sentinel is a web-based Security Operations Center (SOC) management platform designed to simplify security log analysis, threat detection, threat intelligence, incident investigation and security documentation through a unified workspace.
+**Cyber Black Sentinel** is a centralized, web-based Security Operations Center (SOC) platform designed to streamline security monitoring, log analysis, threat detection, threat intelligence, incident investigation, and security reporting within a unified environment.
 
-The platform combines rule-based detection, machine learning-assisted analysis, external threat intelligence services and centralized incident management to help security analysts investigate security events and organize their workflows.
+The platform integrates structured log processing, rule-based and correlation-based detection, supplementary machine learning analysis, and external threat intelligence from VirusTotal and AbuseIPDB. It provides security analysts with a consistent workflow to examine security events, investigate suspicious activities, manage incident evidence, and generate professional security documentation.
+
+Built with **React, Flask, Python, and Supabase**, Cyber Black Sentinel brings essential SOC operations together through a modular architecture that emphasizes evidence traceability, data integrity, secure access, and clear separation of detection results from threat intelligence.
 
 <p align="center">
-  <strong>Analyze. Detect. Investigate. Document.</strong>
+  <strong>Monitor. Analyze. Detect. Investigate. Document.</strong>
 </p>
 
 ---
-
 ## 📌 Table of Contents
 
 1. [Project Overview](#-project-overview)
@@ -27,15 +27,14 @@ The platform combines rule-based detection, machine learning-assisted analysis, 
 11. [Database and Storage](#-database-and-storage)
 12. [Project Structure](#-project-structure)
 13. [Installation and Setup](#-installation-and-setup)
-14. [Environment Configuration](#-environment-configuration)
-15. [Running the Application](#-running-the-application)
-16. [Testing](#-testing)
-17. [Security Practices](#-security-practices)
-18. [Deployment](#-deployment)
-19. [Known Limitations](#-known-limitations)
-20. [Future Enhancements](#-future-enhancements)
-21. [Project Information](#-project-information)
-22. [License](#-license)
+14. [Running the Application](#-running-the-application)
+15. [Testing](#-testing)
+16. [Security Practices](#-security-practices)
+17. [Deployment](#-deployment)
+18. [Known Limitations](#-known-limitations)
+19. [Future Enhancements](#-future-enhancements)
+20. [Project Information](#-project-information)
+21a. [License](#-license)
 
 ---
 
