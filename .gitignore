@@ -1,0 +1,53 @@
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Vite / Frontend
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.tsbuildinfo
+
+# Logs & temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# ML datasets, raw data & large artifacts
+ml/datasets/raw/*
+!ml/datasets/raw/.gitkeep
+ml/datasets/processed/*
+!ml/datasets/processed/.gitkeep
+ml/artifacts/*.joblib
+ml/artifacts/*.pkl
+ml/artifacts/*.h5
+ml/notebooks/.ipynb_checkpoints/
+
+# Local uploads & generated PDFs
+uploads/
+reports_output/
+*.pdf
+!docs/**/*.pdf
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    max-width: 100%;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
+  body {
+    @apply bg-[#F4F8FF] text-[#0b1736] transition-colors duration-300;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    max-width: 100%;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+
+  html.dark body {
+    @apply bg-[#030817] text-slate-100;
+  }
+}
+
+/* Refined Glassmorphism Surface Levels */
+.cbs-glass {
+  @apply relative rounded-2xl border border-blue-200/75 bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgba(8,123,255,0.06)] transition-all duration-300;
+}
+
+.cbs-glass:hover {
+  @apply border-[#087BFF]/45 shadow-[0_14px_38px_rgba(8,123,255,0.12)];
+}
+
+html.dark .cbs-glass {
+  @apply border-[#087BFF]/25 bg-[#071329]/80 shadow-[0_10px_34px_rgba(0,0,0,0.45),0_0_24px_rgba(8,123,255,0.10)];
+}
+
+html.dark .cbs-glass:hover {
+  @apply border-[#00B9FF]/55 bg-[#0B1932]/85 shadow-[0_14px_42px_rgba(0,0,0,0.55),0_0_32px_rgba(0,185,255,0.22)];
+}
+
+.cbs-glass-elevated {
+  @apply relative rounded-2xl border border-blue-200/90 bg-white/90 backdrop-blur-xl shadow-[0_16px_44px_rgba(8,123,255,0.10)];
+}
+
+html.dark .cbs-glass-elevated {
+  @apply border-[#00B9FF]/35 bg-[#0B1932]/88 shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_36px_rgba(8,123,255,0.20)];
+}
+
+.cbs-text-gradient {
+  background: linear-gradient(135deg, #087BFF 0%, #00B9FF 55%, #43D9F5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cbs-btn-primary {
+  background: linear-gradient(135deg, #087BFF 0%, #0095FF 100%);
+  @apply text-white shadow-[0_6px_22px_rgba(8,123,255,0.32)] transition-all duration-300;
+}
+
+.cbs-btn-primary:hover {
+  background: linear-gradient(135deg, #0066E0 0%, #00B9FF 100%);
+  @apply -translate-y-0.5 shadow-[0_10px_28px_rgba(0,185,255,0.42)];
+}
+
+@keyframes cbs-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cbs-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.cbs-orbit-spin {
+  animation: cbs-spin-slow 28s linear infinite;
+}
+
+.cbs-orbit-spin-reverse {
+  animation: cbs-spin-slow 38s linear infinite reverse;
+}
+
+.cbs-float-gentle {
+  animation: cbs-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cbs-orbit-spin,
+  .cbs-orbit-spin-reverse,
+  .cbs-float-gentle {
+    animation: none !important;
+  }
+}
+
+/* Keep browser autofill consistent with Light and Dark themes */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0b1736 !important;
+  caret-color: #0b1736;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #071329 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+}
+
+/* Shared Dashboard container hover glow */
+.cbs-dash-panel {
+  border-radius: 1rem;
+  border: 1px solid rgba(219, 234, 254, 0.95);
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(11, 23, 54, 0.04);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cbs-dash-panel:hover {
+  transform: translateY(-2px);
+  border-color: rgba(8, 123, 255, 0.5);
+  box-shadow: 0 12px 30px rgba(8, 123, 255, 0.16);
+}
+
+.dark .cbs-dash-panel {
+  border-color: rgba(8, 123, 255, 0.25);
+  background: rgba(11, 25, 50, 0.9);
+  box-shadow: 0 10px 24px rgba(2, 8, 23, 0.45);
+}
+
+.dark .cbs-dash-panel:hover {
+  border-color: rgba(67, 217, 245, 0.55);
+  box-shadow: 0 0 28px rgba(67, 217, 245, 0.22), 0 12px 28px rgba(2, 8, 23, 0.55);
+}

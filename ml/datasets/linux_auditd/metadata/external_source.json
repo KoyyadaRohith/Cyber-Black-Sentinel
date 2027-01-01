@@ -1,0 +1,30 @@
+{
+  "dataset_name": "AIT Log Data Set V2.0 — Russell Mitchell",
+  "official_source": "https://zenodo.org/records/5789064",
+  "download_url": "https://zenodo.org/api/records/5789064/files/russellmitchell.zip/content",
+  "license": "cc-by-nc-sa-4.0",
+  "local_archive_path": "C:\\Users\\koyya\\Downloads\\russellmitchell.zip",
+  "verified_size_bytes": 7132670599,
+  "verified_size_mb": 7132.67,
+  "expected_md5": "78e9b7d169b438f03816019b52ab3ff7",
+  "actual_md5": "78e9b7d169b438f03816019b52ab3ff7",
+  "md5_match": true,
+  "sha256": "2da85d89764afa4ea3aa2b7565d246ccba25681866a516ddd151834089b5ab4c",
+  "zip_total_entries": 14911,
+  "zip_integrity_status": "PASS",
+  "gather_audit_logs": [
+    "gather/inet-firewall/logs/audit/audit.log",
+    "gather/webserver/logs/audit/audit.log",
+    "gather/mail/logs/audit/audit.log",
+    "gather/internal_share/logs/audit/audit.log",
+    "gather/vpn/logs/audit/audit.log",
+    "gather/cloud_share/logs/audit/audit.log",
+    "gather/intranet_server/logs/audit/audit.log"
+  ],
+  "label_audit_files": [
+    "labels/internal_share/logs/audit/audit.log",
+    "labels/intranet_server/logs/audit/audit.log"
+  ],
+  "metadata_yaml": "dataset.yaml",
+  "storage_policy": "Original 7.13 GB archive preserved untouched outside OneDrive. No extraction performed yet."
+}
