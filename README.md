@@ -34,7 +34,7 @@ Built with **React, Flask, Python, and Supabase**, Cyber Black Sentinel brings e
 18. [Known Limitations](#-known-limitations)
 19. [Future Enhancements](#-future-enhancements)
 20. [Project Information](#-project-information)
-21a. [License](#-license)
+21. [License](#-license)
 
 ---
 
