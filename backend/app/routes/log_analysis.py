@@ -3,8 +3,9 @@
 import csv
 import io
 import json
+import uuid
 from typing import Any, Dict, List
-from flask import Blueprint, Response, g, request
+from flask import Blueprint, Response, current_app, g, request
 from app.middleware.authentication import require_auth
 from app.repositories.log_repository import LogRepository
 from app.repositories.storage_repository import StorageRepository
@@ -71,6 +72,114 @@ def create_analysis_job():
         )
         status_code = 201 if job.get("processing_status") != "failed" else 422
         return success_response(job, "Log analysis job processed.", status_code=status_code)
+    except ValueError as exc:
+        return error_response(str(exc), 400, "VALIDATION_ERROR")
+
+
+@log_analysis_bp.post("/log-analysis/uploads/authorize")
+@require_auth
+def authorize_direct_log_upload():
+    """Issue a short-lived RLS-scoped signed upload URL for direct browser-to-Supabase Storage uploads."""
+    body = request.get_json(silent=True) or {}
+    filename = str(body.get("filename") or "").strip()
+    if not filename:
+        return error_response("Filename is required.", 400, "EMPTY_FILENAME")
+
+    allowed_exts = current_app.config.get("ALLOWED_LOG_EXTENSIONS", {".log"})
+    lower_name = filename.lower()
+    if not any(lower_name.endswith(ext) for ext in allowed_exts):
+        return error_response(
+            f"Unsupported file extension. Allowed: {', '.join(sorted(allowed_exts))}.",
+            400,
+            "INVALID_EXTENSION",
+        )
+
+    raw_size = body.get("size_bytes")
+    if raw_size is None:
+        return error_response("File size ('size_bytes') is required.", 400, "MISSING_SIZE")
+    try:
+        size_bytes = int(raw_size)
+    except (TypeError, ValueError):
+        return error_response("'size_bytes' must be an integer.", 400, "INVALID_SIZE")
+
+    max_bytes = int(current_app.config.get("MAX_CONTENT_LENGTH", 25 * 1024 * 1024))
+    if size_bytes <= 0:
+        return error_response("Log file must be non-empty.", 400, "EMPTY_FILE")
+    if size_bytes > max_bytes:
+        max_mb = current_app.config.get("MAX_UPLOAD_MB", 25)
+        return error_response(f"Log file exceeds the {max_mb} MB upload limit.", 400, "FILE_TOO_LARGE")
+
+    job_id = str(uuid.uuid4())
+    try:
+        signed = StorageRepository.create_signed_log_upload_url(
+            user_id=g.current_user_id,
+            job_id=job_id,
+            filename=filename,
+            access_token=g.current_access_token,
+        )
+    except Exception:
+        return error_response("Unable to authorize direct storage upload.", 502, "STORAGE_AUTH_ERROR")
+
+    return success_response(
+        {
+            "job_id": job_id,
+            "bucket": signed["bucket"],
+            "storage_path": signed["path"],
+            "signed_url": signed["signed_url"],
+            "token": signed.get("token"),
+            "max_bytes": max_bytes,
+        },
+        "Direct upload authorized.",
+        status_code=200,
+    )
+
+
+@log_analysis_bp.post("/log-analysis/jobs/from-storage")
+@require_auth
+def create_analysis_job_from_storage():
+    """Validate ownership of a privately uploaded log object and run existing analysis pipeline."""
+    body = request.get_json(silent=True) or {}
+    storage_path = str(body.get("storage_path") or "").strip()
+    filename = str(body.get("filename") or "").strip()
+
+    if not storage_path or not filename:
+        return error_response("'storage_path' and 'filename' are required.", 400, "MISSING_FIELDS")
+    if storage_path.startswith("/") or ".." in storage_path.split("/") or "\\" in storage_path:
+        return error_response("Invalid storage path.", 400, "INVALID_PATH")
+    if not storage_path.startswith(f"{g.current_user_id}/"):
+        return error_response("Access denied: storage object does not belong to the authenticated user.", 403, "FORBIDDEN")
+
+    allowed_exts = current_app.config.get("ALLOWED_LOG_EXTENSIONS", {".log"})
+    if not any(filename.lower().endswith(ext) for ext in allowed_exts):
+        return error_response(
+            f"Unsupported file extension. Allowed: {', '.join(sorted(allowed_exts))}.",
+            400,
+            "INVALID_EXTENSION",
+        )
+
+    file_bytes = StorageRepository.download_log(
+        storage_path=storage_path,
+        user_id=g.current_user_id,
+        access_token=g.current_access_token,
+    )
+    if file_bytes is None:
+        return error_response("Uploaded log object not found in private storage.", 404, "NOT_FOUND")
+    if len(file_bytes) == 0:
+        return error_response("Uploaded log file is empty.", 400, "EMPTY_FILE")
+    max_bytes = int(current_app.config.get("MAX_CONTENT_LENGTH", 25 * 1024 * 1024))
+    if len(file_bytes) > max_bytes:
+        max_mb = current_app.config.get("MAX_UPLOAD_MB", 25)
+        return error_response(f"Log file exceeds the {max_mb} MB upload limit.", 400, "FILE_TOO_LARGE")
+
+    try:
+        job = LogService.process_upload(
+            user_id=g.current_user_id,
+            filename=filename,
+            file_bytes=file_bytes,
+            access_token=g.current_access_token,
+        )
+        status_code = 201 if job.get("processing_status") != "failed" else 422
+        return success_response(job, "Log analysis job processed from storage.", status_code=status_code)
     except ValueError as exc:
         return error_response(str(exc), 400, "VALIDATION_ERROR")
 
