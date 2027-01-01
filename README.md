@@ -625,52 +625,6 @@ The production output is generated in:
 frontend/dist/
 ```
 
----
-
-## 🔐 Environment Configuration
-
-Use the supplied environment templates.
-
-### Frontend Configuration
-
-Example:
-
-```ini
-VITE_API_BASE_URL=http://127.0.0.1:5000
-VITE_SUPABASE_URL=<your-supabase-project-url>
-VITE_SUPABASE_ANON_KEY=<your-supabase-public-key>
-```
-
-### Backend Configuration
-
-Example:
-
-```ini
-FLASK_SECRET_KEY=<your-strong-random-secret>
-
-SUPABASE_URL=<your-supabase-project-url>
-SUPABASE_ANON_KEY=<your-supabase-public-key>
-
-VIRUSTOTAL_API_KEY=<your-virustotal-api-key>
-ABUSEIPDB_API_KEY=<your-abuseipdb-api-key>
-
-CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
-
-MAX_UPLOAD_MB=25
-```
-
-If required by the actual backend implementation, configure `SUPABASE_SERVICE_ROLE_KEY` on the backend only.
-
-**Security requirements:**
-- Never commit `.env` files.
-- Never expose service-role keys in frontend code.
-- Never expose VirusTotal or AbuseIPDB API keys.
-- Use Vercel or backend-host environment settings for production secrets.
-
-Refer to `.env.example` files for the exact required variable names.
-
----
-
 ## 🧪 Testing
 
 ### Backend Testing
