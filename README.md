@@ -1,324 +1,314 @@
-# Cyber Black Sentinel – Central Management System in Security Operations
+# Cyber Black Sentinel
 
-> **Project Status:** Under Active Development  **Phase 1 (Analysis & Documentation)** and **Phase 2 (Project Initialization & Environment Setup)** completed; Phase 3 (Dataset Integration & ML Pipeline) pending approval. Module features are not yet implemented.
+**Centralized Security Operations and Threat Monitoring Platform**
 
----
-
-## 1. Project Introduction
-
-**Cyber Black Sentinel** is a web-based Security Operations Centre (SOC) management application designed for cybersecurity students, trainees, and junior SOC analysts. It unifies routine security log analysis, machine-learning-assisted threat identification, threat-intelligence enrichment, local decoding and cryptographic utilities, incident management, and centralized PDF reporting inside one clean, light-enterprise web workspace.
+Cyber Black Sentinel is a full-stack Security Operations Center (SOC) web platform that unifies security log analysis, deterministic authentication-correlation detection, supplementary machine-learning scoring, external threat intelligence enrichment, local cryptographic utilities, evidence-linked incident investigation, and centralized PDF security documentation.
 
 ---
 
-## 2. Abstract
+## 1. Project Overview
 
-Entry-level SOC analysts and cybersecurity learners often rely on fragmented utilitiescommand-line scripts, standalone web decoders, spreadsheets, and multiple threat-intelligence portalsto triage security logs and document incidents. Cyber Black Sentinel consolidates these essential workflows into **six structured, interconnected modules** powered by a React + Vite + Tailwind CSS frontend, a Python + Flask REST API backend, a Scikit-learn machine learning and Sigma/rule-based detection pipeline, and Supabase (PostgreSQL, Auth, Storage, Row Level Security). By preserving raw log evidence, separating automated ML predictions from deterministic rules and external intelligence, and registering all exported PDFs in a central library, the platform provides a realistic, auditable, and beginner-friendly SOC workspace.
+Cyber Black Sentinel was developed to provide SOC analysts, security engineers, and cybersecurity students with a cohesive, transparent, and auditable investigation workflow built on real persisted telemetry rather than synthetic dashboard metrics.
 
----
+Every module operates over a shared Supabase PostgreSQL schema protected by Row Level Security (RLS) and private Supabase Storage buckets, with strict separation between:
 
-## 3. Problem Statement
-
-Security threats and incident volumes continue to grow, yet junior analysts and students face two competing challenges:
-1. **Tool Fragmentation:** Switching between disconnected log viewers, online decoders, threat-intel portals, and manual document editors breaks evidence traceability and slows triage.
-2. **Enterprise SIEM Complexity:** Full-scale enterprise SIEM/SOAR platforms require heavy infrastructure and complex administration that obscure core analytical workflows for learners.
+- **Final detection classification** (`Suspicious` / `Normal`),
+- **Supplementary ML ranking scores** (`PU-Bagging Random Forest v1.0.0` and `Isolation Forest`), and
+- **External Threat Intelligence reputation** (`VirusTotal v3` and `AbuseIPDB v2`).
 
 ---
 
-## 4. Proposed System
+## 2. Key Features
 
-Cyber Black Sentinel provides a centralized, web-based SOC analyst workspace built around **exactly six top-level modules**:
-1. **Dashboard**
-2. **Log Analysis**
-3. **Threat Detection**
-4. **Decode**
-5. **Incident Management**
-6. **Automation & Reports**
-
-The system automates log format detection upon upload, combines pre-trained ML classification with Sigma/rule matching, isolates external threat-intelligence lookups to three vetted providers (WHOIS, VirusTotal, AbuseIPDB), performs all decoding and AES-256-GCM cryptography locally in the browser, maintains non-destructive incident evidence links, and centralizes all PDF reporting.
-
----
-
-## 5. Project Objectives
-
-- Centralize core Tier-1 SOC triage, investigation, incident tracking, and reporting workflows.
-- Automatically identify supported security log formats without manual source-type selection.
-- Combine offline-trained ML classification with deterministic rule/Sigma detections while clearly distinguishing both from external threat intelligence.
-- Provide safe, local browser-side encoding/decoding, hashing, JWT inspection, and AES-256-GCM encryption/decryption.
-- Preserve original log files and evidence links across modules without destructive cascading deletes.
-- Standardize PDF reporting with automatic registration in a central Report Library and consolidated summary generation.
+- **SOC Dashboard:** Real-time KPI summary cards (`Total Events`, `Security Alerts`, `Open Incidents`, `Active Investigations`, `Analysis Jobs`), 24-hour 4-severity `Threat Activity` donut chart (`Critical`, `High`, `Medium`, `Low`), interactive `Incident Status` chart, `2 × 2` icon `Quick Actions`, and matched 5-item `Recent Security Events` & `SOC Activity Feed`.
+- **Log Analysis:** Upload and parse `.log` files (Windows Event JSONL, Zeek JSONL, and Linux `auditd`), inspect complete parsed & raw records, review deduplicated Security Findings, track Analysis History, and export PDFs.
+- **Threat Detection:** Strict two-category final classification (`Suspicious` / `Normal`) driven by deterministic authentication-correlation rules (`CBS-AUTH-SEQ-001/002/003`), with `PU-Bagging Random Forest v1.0.0` preserved strictly as supplementary ML evidence.
+- **Threat Intelligence:** Independent VirusTotal v3, AbuseIPDB v2, and WHOIS/RDAP indicator investigation with IPv4/IPv6 validation, private-IP exclusion, caching, deduplication, and provider rate-limit handling.
+- **Decode Workspace:** 100% local browser-side tools — `Encode & Decode`, `Hash Analyzer`, `Encryption & Decryption` (AES-256-GCM with PBKDF2 passphrase or 256-bit raw key), `Watchlist`, and `Investigation History` (zero secret/key persistence).
+- **Incident Management:** Create incidents linked directly to analysed logsets, investigate records with severity/status filters, maintain analyst notes and timelines, update statuses, export reports, and safely delete incidents without removing source logs.
+- **Documentation:** Centralized reporting module with three sections — `Documents`, `Report Generator`, and `History` — generating ReportLab PDFs with structured tables, inline PDF preview, downloads, snapshot detail pages, and safe deletion.
+- **Theming & UX:** Consistent responsive design across light and dark modes, with deep-blue module headers in light mode and crisp white headers in dark mode.
 
 ---
 
-## 6. Key Features
+## 3. Application Modules
 
-- **Zero-Configuration Log Upload:** Direct log upload with automatic format detection, normalization, ML classification, Sigma rule matching (`PyYAML`), and IOC extraction.
-- **Dual-Section Log Results:** Separate **Analysis Summary** and **Analysed Logs** views with dedicated Summary, Complete Logs, and Filtered Findings PDFs.
-- **Three-Tool Threat Intelligence:** Independent **WHOIS**, **VirusTotal**, and **AbuseIPDB** cards with partial-failure isolation, findings-PDF IOC import (with analyst review), and consolidated **Get Overall Results** reusing saved lookups.
-- **Local Security Utilities:** Browser-side Decode & Encode (Base64, URL, Hex, HTML, Unicode), Hash Analyzer (MD5, SHA-1, SHA-256), JWT Inspector (with explicit non-verification warning), and AES-256-GCM Encryption/Decryption.
-- **Evidence-Linked Incident CRUD:** Create, view, update, search, filter, and non-destructively delete incidents (`Open`, `Investigating`, `Resolved`).
-- **Centralized Automation & Reports:** Auto-registered Report Library, filtered report generation, multi-PDF upload consolidation, and database-backed 10-section security summaries.
-
----
-
-## 7. Six Application Modules
-
-| # | Module | Core Purpose |
-| :--- | :--- | :--- |
-| **1** | **Dashboard** | Clean overview of security activity, log/threat/incident statistics, recent actions, and quick links. |
-| **2** | **Log Analysis** | Direct log upload, auto-format detection, ML + Sigma/rule analysis, IOC extraction, and 3 PDF exports. |
-| **3** | **Threat Detection** | IOC investigation via **WHOIS**, **VirusTotal**, and **AbuseIPDB** only; separate cards & consolidated results. |
-| **4** | **Decode** | Local **Decode & Encode**, **Hash Analyzer**, **JWT Inspector**, and **AES-256-GCM Encryption & Decryption**. |
-| **5** | **Incident Management** | Simple CRUD incident tracking (`Open`, `Investigating`, `Resolved`) with preserved evidence links. |
-| **6** | **Automation & Reports** | Reports Dashboard, filtered generation, central Report Library, and multi-PDF/DB summary consolidation. |
+| Module | Description |
+| --- | --- |
+| **Dashboard** | Aggregated SOC KPIs, 4-severity 24h Threat Activity donut, Incident Status donut, `2 × 2` Quick Actions, 5 most recent Security Events, and 5 most recent SOC Activity items. |
+| **Log Analysis** | 5-tab workspace (`Overview`, `Upload Logs`, `Analysed Logs`, `Security Findings`, `Analysis History`) supporting Windows Event JSONL, Zeek JSONL, and Linux `auditd`. |
+| **Threat Intelligence** | Indicator investigation across VirusTotal v3, AbuseIPDB v2, and WHOIS/RDAP with independent `HIGH` / `MEDIUM` / `LOW` / `UNKNOWN` status scoring. |
+| **Decode** | Local-only `Encode & Decode`, `Hash Analyzer`, `Encryption & Decryption` (AES-256-GCM), `Watchlist`, and `Investigation History`. *(Legacy JWT Inspector removed.)* |
+| **Incident Management** | Dedicated logset-linked investigation workspace with overview metrics, complete log records table, notes, activity timeline, status/severity management, and PDF reports. |
+| **Documentation** | Three-section reporting library: `Documents` (searchable table with `View`, `Preview`, `Download`, `Delete`), `Report Generator` (multi-source filtered PDF builder), and `History` (read-only audit trail). |
+| **Profile & Settings** | Authenticated analyst profile management, password/security controls, and theme/workspace preferences. |
 
 ---
 
-## 8. System Architecture Overview
+## 4. Threat Detection Architecture
+
+### A. Final Detection Classification (Two-Category Policy)
+All user-facing views, filters, summaries, and reports enforce **exactly two** final classifications:
+- **`Suspicious`** — Matched a verified deterministic/correlation rule or compatible anomaly criterion.
+- **`Normal`** — Required evaluation stages completed with zero qualifying suspicious evidence *(explicitly noted as not proof that an event is completely safe)*.
+- Unsupported formats or processing failures stay outside both categories (`classification = None`, counted separately as `unprocessed`).
+
+### B. Deterministic Correlation Rules (`CBS-AUTH-SEQ-001` – `003`)
+Evaluated per event family (Windows `4624`/`4625` and Linux `auditd` `USER_AUTH` kept strictly separate):
+- **`CBS-AUTH-SEQ-001` (Repeated Failures):** `>= 5` failures within `300s`, grouped by `(family, source_ip, username)`. Severity: `High` (privileged users) / `Medium`.
+- **`CBS-AUTH-SEQ-002` (Failed Then Success):** `>= 3` prior failures followed by success within `600s`, grouped by `(family, source_ip, username)`. Severity: `High`.
+- **`CBS-AUTH-SEQ-003` (Password Spraying):** `>= 3` failures across `>= 2` distinct usernames within `1800s`, grouped by `(family, source_ip)`. Severity: `High`.
+
+### C. Supplementary ML Evidence
+- **`PU-Bagging Random Forest v1.0.0`** (`ml/artifacts/logx_threat_detection/pu_bagging_random_forest_v1.0.0.joblib`, `3.10 MB`) is preserved with its original thresholds (`0.5` / `0.9`) and metadata as **`supplementary_evidence`**.
+- Due to documented **NTLM protocol shortcut bias** in its training distribution, PU-RF ranking scores are **not** calibrated attack probabilities and do **not** solely determine `Suspicious` vs `Normal`.
+- `Normal` events never inherit supplementary PU-RF risk tiers (`High`/`Critical`/`Medium`) as final detection severity.
+- Single source of truth: `classify_persisted_event()` in `backend/app/services/log_service.py` drives **Analysed Logs**, **Security Findings**, and **Incident Management** identically.
+
+---
+
+## 5. Threat Intelligence Architecture
+
+- **Providers:** VirusTotal API v3, AbuseIPDB API v2, and WHOIS/RDAP.
+- **Safety:** API keys remain strictly backend-only; private/reserved IPs are excluded before external queries; provider outages never block log analysis.
+- **Caching & Limits:** TTL caching, single-flight deduplication, timeouts, and rate-limit respect (VirusTotal public API: 4 req/min).
+- **Statuses (`sentinel_ti_status_v1`):** `HIGH`, `MEDIUM`, `LOW`, `UNKNOWN` (missing provider data never becomes a false `LOW`).
+- **Independence:** External IP reputation is never mixed into the ML classification or used to overwrite `Suspicious` / `Normal`.
+
+---
+
+## 6. System Architecture
 
 ```mermaid
 flowchart LR
-    Client["React + Vite + Tailwind CSS\n(6 Modules + Local Decode/Crypto)"] -->|Bearer JWT / Axios| API["Python + Flask REST API\n(Auth, Parsers, ML Inference,\nSigma, Threat Intel, PDF)"]
-    Client <-->|Auth| SupaAuth["Supabase Auth"]
-    API <-->|SQL + RLS| SupaDB["Supabase PostgreSQL"]
-    API <-->|Logs & PDFs| SupaStore["Supabase Storage"]
-    API --> External["WHOIS | VirusTotal | AbuseIPDB"]
+    U[Analyst Browser] --> FE[React 18 + Vite Frontend]
+    FE -->|JWT + REST| API[Flask REST API]
+    API --> AUTH[Supabase Auth / JWT Middleware]
+    API --> SVC[Service Layer: Logs, Detection, Incidents, Reports, Dashboard]
+    SVC --> DB[(Supabase PostgreSQL + RLS)]
+    SVC --> ST[(Supabase Private Storage)]
+    SVC --> ML[ML Inference: PU-RF v1.0.0 & Isolation Forest]
+    SVC --> TI[Threat Intel: VirusTotal v3, AbuseIPDB v2, WHOIS/RDAP]
+    SVC --> PDF[ReportLab PDF Service]
 ```
 
 ---
 
-## 9. Complete Application Workflow
+## 7. Core Application Workflows
 
-1. **Upload & Analyse Logs:** Analyst uploads a security log in **Log Analysis** → format is auto-detected → records are parsed, normalized, and evaluated by the pre-trained ML model and Sigma rules → IOCs are extracted.
-2. **Investigate IOCs:** Selected IOCs (or an exported Findings PDF) are sent from **Log Analysis** or **Decode** to **Threat Detection** → independent **WHOIS**, **VirusTotal**, and **AbuseIPDB** cards display results → **Get Overall Results** synthesizes saved lookups.
-3. **Track Incidents:** Analysts create incidents in **Incident Management** from Log Analysis, Threat Detection, Decode, or manually, preserving references to original evidence.
-4. **Consolidate & Report:** Every generated PDF is auto-registered in **Automation & Reports**, where analysts can filter, preview, download, or generate 10-section consolidated summaries from uploaded PDFs or stored records.
+1. **Authenticate:** Sign in via Supabase Auth (email/password or Google OAuth) to establish a JWT-protected workspace session.
+2. **Upload & Parse Logs:** Upload a `.log` file (`<= 25 MB` app policy) in **Log Analysis** → format auto-detection → parsing, normalization, and safe enrichment.
+3. **Evaluate & Persist:** Run correlation rules + supplementary ML scoring → persist `log_events`, `detection_findings`, and `analysis_jobs` summary metrics.
+4. **Enrich Indicators:** Manually trigger **Threat Intelligence** lookups for public IPs/domains/URLs/hashes on demand.
+5. **Investigate & Correlate:** Open **Analysed Logs**, **Security Findings**, or link a logset inside **Incident Management** to inspect raw/normalized events and record analyst notes.
+6. **Document & Export:** Use **Documentation → Report Generator** to compile filtered multi-source PDFs with structured 8-column log record tables, preview inline, download, or review **History**.
 
 ---
 
-## 10. Technology Stack
+## 8. Technology Stack
 
 | Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React, Vite, JavaScript, Tailwind CSS, React Router, Axios, Lucide React |
-| **Backend** | Python, Flask REST API |
-| **Database, Auth & Storage** | Supabase (PostgreSQL, Auth, Storage, Row Level Security) |
-| **ML & Rules** | Python, Pandas, Scikit-learn, Joblib, PyYAML (Sigma rules) |
-| **Threat Intelligence** | WHOIS, VirusTotal API, AbuseIPDB API |
-| **PDF Processing** | ReportLab (generation), PyMuPDF / `pypdf` (extraction) |
-| **Testing** | Pytest (backend), Frontend unit/integration testing (planned in Phase 2) |
+| --- | --- |
+| **Frontend** | React 18.3, Vite 6.0, Tailwind CSS 4.0, React Router 7.1, Axios, Lucide React, Framer Motion |
+| **Backend** | Python 3.11+, Flask 3.1, Flask-Cors 5.0, PyJWT, httpx, PyYAML |
+| **Database / Auth / Storage** | Supabase PostgreSQL (RLS), Supabase Auth, Supabase Private Storage |
+| **Machine Learning** | scikit-learn, pandas, numpy, joblib (`ml/artifacts/`) |
+| **Threat Intelligence** | VirusTotal API v3, AbuseIPDB API v2, WHOIS / RDAP |
+| **PDF Generation** | ReportLab, pypdf |
+| **Testing** | pytest (backend), Vitest (frontend) |
+| **Deployment** | Vercel (frontend) + Persistent Python container host (backend) |
 
 ---
 
-## 11. Planned Dataset Information
-
-- **Dataset Status:** **Pending Owner-Provided Dataset** (to be manually placed into the workspace during **Phase 3**).
-- **Planned Source:** Open Threat Research Forge (**OTRF Security-Datasets**) collection.
-- **Planned Categories (to be validated in Phase 3):** Windows Security Events, Windows Sysmon Events, and Linux Authentication Logs.
-
----
-
-## 12. Machine Learning Approach
-
-- **Offline Training (Phase 3):** Exploratory data analysis, deterministic preprocessing, feature engineering, stratified/scenario-aware splitting, and model training/evaluation occur strictly offline during Phase 3.
-- **Runtime Inference (Phase 2/4):** The Flask backend loads serialized model/preprocessor artifacts (`Joblib`) at runtime to classify uploaded logs (`Normal`, `Suspicious`, `Potentially Malicious`) without retraining on analyst uploads.
-- **Transparency:** ML predictions are always displayed separately from deterministic Sigma/rule matches and external threat intelligence.
-
----
-
-## 13. Threat Intelligence Integrations
-
-Threat Detection integrates **exclusively** three services:
-1. **WHOIS:** Domain and IP registration metadata (registrar, dates, name servers, organization where available).
-2. **VirusTotal:** Reputation and vendor detection counts for IPs, domains, URLs, and file hashes.
-3. **AbuseIPDB:** IP abuse confidence score, report count, last reported timestamp, country/ISP, and abuse categories.
-
----
-
-## 14. Database and Storage
-
-The application uses an **existing Supabase project** (PostgreSQL + Auth + Storage + RLS). Proposed V1.0 tables include `profiles`, `analysis_jobs`, `log_events`, `detection_findings`, `sigma_rules`, `rule_matches`, `threat_intel_lookups`, `incidents`, `incident_evidence`, and `security_reports`, paired with private `raw-logs` and `security-reports` storage buckets. Live schema audit is pending access prior to Phase 2 migrations.
-
----
-
-## 15. Security Considerations
-
-- Mandatory Supabase Auth JWT verification on protected Flask API routes.
-- PostgreSQL Row Level Security (`auth.uid() = user_id`) on all user-owned tables.
-- Server-side-only storage for VirusTotal, AbuseIPDB, and Supabase service-role keys.
-- Local-only browser execution for Decode utilities with strict plain-text rendering (no payload execution) and zero persistence of encryption keys or passphrases.
-- Strict validation and analyst review of IOCs extracted from uploaded PDFs.
-
----
-
-## 16. Project Structure (Phase 2 Initialized)
+## 9. Repository Structure
 
 ```text
-Cyber Black Sentinel/
-├── README.md
-├── .gitignore
-├── .gitattributes
-├── .editorconfig
+Cyber-Black-Sentinel/
+├── README.md                  # Authoritative project documentation
+├── LICENSE                    # MIT License
+├── .gitignore                 # Excludes .env, caches, node_modules, raw datasets
+├── .editorconfig / .gitattributes
 ├── .env.example
-├── frontend/                     # React + Vite + Tailwind CSS foundation
-│   ├── public/
+├── frontend/                  # React + Vite SOC web application
 │   ├── src/
-│   │   ├── assets/
-│   │   ├── components/           # common/, layout/, shared/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── modules/              # 6 approved module directories
-│   │   ├── services/
-│   │   ├── hooks/
-│   │   ├── utils/
-│   │   ├── styles/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
+│   │   ├── components/        # Dashboard, log-analysis, decode, incidents, reports UI
+│   │   ├── pages/             # Route-level workspace pages
+│   │   ├── services/          # API clients & local Decode storage services
+│   │   └── styles/index.css   # Tailwind CSS & light/dark theme tokens
+│   ├── package.json / package-lock.json
 │   ├── vite.config.js
-│   ├── .env.example
-│   └── README.md
-├── backend/                      # Python + Flask REST API foundation
+│   ├── vercel.json            # SPA routing rewrites & security headers
+│   └── .env.example
+├── backend/                   # Flask REST API
 │   ├── app/
-│   │   ├── __init__.py
-│   │   ├── config.py
-│   │   ├── routes/               # health.py (GET /api/health)
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   ├── middleware/
-│   │   ├── utils/
-│   │   └── models/
-│   ├── tests/
-│   ├── requirements.txt
-│   ├── requirements-dev.txt
+│   │   ├── integrations/      # Supabase, VirusTotal, AbuseIPDB, WHOIS/RDAP
+│   │   ├── middleware/        # Auth & error handling
+│   │   ├── repositories/      # Data access layer
+│   │   ├── routes/            # REST endpoints (/api/v1/*, /health*)
+│   │   ├── services/          # Business logic, detection, ML, PDF reporting
+│   │   └── utils/             # Pagination & response helpers
+│   ├── migrations/            # Reviewed SQL schema, indexes, RLS & storage policies
+│   ├── tests/                 # pytest suite
+│   ├── requirements.txt / requirements-dev.txt
 │   ├── run.py
-│   ├── .env.example
-│   └── README.md
-├── ml/                           # ML directories (dataset & training pending Phase 3)
-│   ├── datasets/                 # raw/ (pending owner dataset), processed/
-│   ├── preprocessing/
-│   ├── feature-engineering/
+│   └── .env.example
+├── ml/                        # ML preprocessing, feature engineering & artifacts
+│   ├── artifacts/             # Production joblib models, schemas & metadata (8.22 MB)
+│   ├── preprocessing/         # Parsers (Windows, Zeek, Linux auditd) & cleaners
+│   ├── feature_engineering/
 │   ├── training/
 │   ├── evaluation/
-│   ├── artifacts/
-│   ├── notebooks/
-│   ├── requirements.txt
 │   └── README.md
-├── docs/
-│   ├── phase-01-analysis/        # Phase 1 analysis, requirements & architecture docs
-│   └── implementation/           # PHASE_STATUS.md & phase completion reports
-├── tests/
-│   ├── integration/
-│   └── end-to-end/
-└── scripts/
+├── deployment/                # Environment manifest & operations guide
+│   ├── production_environment_variables.md
+│   └── PRODUCTION_OPERATIONS_GUIDE.md
+└── cleanup/
+    └── REPOSITORY_CLEANUP_SUMMARY.md
 ```
 
 ---
 
-## 17. Installation Prerequisites (Verified)
+## 10. Prerequisites
 
-- **Node.js** `v24.12.0` (or compatible LTS) and **npm** `11.6.2`
-- **Python** `3.11.9` (`venv` + `pip`)
-- **Git** `2.55+`
-- **Supabase Project** & **API Keys** (VirusTotal, AbuseIPDB  required in later phases)
-
----
-
-## 18. Environment Configuration Guide (Placeholders)
-
-Copy the `.env.example` templates into local `.env` files (never commit `.env` files):
-- Root reference: `.env.example`
-- Backend: `backend/.env.example` → `backend/.env`
-- Frontend: `frontend/.env.example` → `frontend/.env`
-
-Backend `backend/.env` (server-side only):
-```ini
-FLASK_ENV=development
-FLASK_HOST=127.0.0.1
-FLASK_PORT=5000
-FLASK_SECRET_KEY=<your-flask-secret-key>
-CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
-SUPABASE_URL=<your-supabase-project-url>
-SUPABASE_ANON_KEY=<your-supabase-anon-key>
-SUPABASE_SERVICE_ROLE_KEY=<your-supabase-service-role-key>
-VIRUSTOTAL_API_KEY=<your-virustotal-api-key>
-ABUSEIPDB_API_KEY=<your-abuseipdb-api-key>
-MAX_UPLOAD_MB=25
-```
-
-Frontend `frontend/.env`:
-```ini
-VITE_API_BASE_URL=http://127.0.0.1:5000
-VITE_SUPABASE_URL=<your-supabase-project-url>
-VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>
-```
+- **Node.js** 18+ and **npm**
+- **Python** 3.11+
+- **Git**
+- A **Supabase** project (PostgreSQL, Auth, Storage)
 
 ---
 
-## 19. Local Development Setup (Verified Phase 2 Foundation)
+## 11. Local Setup (Windows PowerShell)
 
-### Backend (Flask)
 ```powershell
+# 1. Clone repository
+git clone https://github.com/KoyyadaRohith/Cyber-Black-Sentinel.git
+cd Cyber-Black-Sentinel
+
+# 2. Backend setup
 cd backend
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env
+# Edit backend/.env with your Supabase URL/keys and optional TI keys
+
+# 3. Start Flask backend (http://127.0.0.1:5000)
 .\.venv\Scripts\python.exe run.py
 ```
-Verify health endpoint: `GET http://127.0.0.1:5000/api/health`
 
-### Frontend (React + Vite + Tailwind CSS)
+In a second terminal:
+
 ```powershell
+# 4. Frontend setup
 cd frontend
 npm install
+Copy-Item .env.example .env.local
+# Edit frontend/.env.local with VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_API_BASE_URL
+
+# 5. Start Vite frontend (http://127.0.0.1:5173)
 npm run dev
 ```
-Verify foundation page at `http://127.0.0.1:5173/` (`Cyber Black Sentinel – Frontend Foundation Ready`). Production build: `npm run build`.
 
-*(Module UIs, Supabase connection, and ML inference will be implemented in Phases 3–4.)*
+Verify backend health:
 
----
-
-## 20. Testing Approach
-
-- **Backend (Verified in Phase 2):** `.\.venv\Scripts\python.exe -m pytest` (currently runs `backend/tests/test_health.py`; expands in Phases 3–4 to parsers, ML inference, Sigma rules, Threat Intel, PDF, and auth).
-- **Frontend:** Production build (`npm run build`) verified in Phase 2; component and workflow integration tests planned for Phases 3–4.
+```powershell
+curl http://127.0.0.1:5000/health
+curl http://127.0.0.1:5000/health/supabase
+```
 
 ---
 
-## 21. Deployment Overview (Planned)
+## 12. Environment Variables
 
-- **Frontend:** Static SPA build (`vite build`) deployable to standard static/edge hosting.
-- **Backend:** Python Flask WSGI service (e.g., Gunicorn) with environment-injected secrets.
-- **Data/Auth:** Managed Supabase PostgreSQL, Auth, and Storage.
+See [`deployment/production_environment_variables.md`](deployment/production_environment_variables.md) for the complete manifest.
 
----
+- **Frontend (`frontend/.env.local` — Public `VITE_*` only):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL`.
+- **Backend (`backend/.env` — Private):** `FLASK_ENV`, `FLASK_HOST`, `FLASK_PORT`, `FLASK_SECRET_KEY`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` *(optional, backend-only)*, `SUPABASE_JWT_SECRET` / `SUPABASE_JWKS_URL`, `SUPABASE_STORAGE_LOGS_BUCKET`, `SUPABASE_STORAGE_REPORTS_BUCKET`, `VIRUSTOTAL_API_KEY`, `ABUSEIPDB_API_KEY`.
 
-## 22. Project Limitations
-
-- **No Runtime ML Training:** Model retraining is offline only.
-- **No OCR for Scanned PDFs:** Image-only/scanned PDFs are flagged as unreadable rather than OCR-processed.
-- **API Rate Limits:** Free-tier VirusTotal/AbuseIPDB quotas constrain high-volume automated lookups.
-- **WHOIS Privacy:** Redacted or rate-limited WHOIS responses may omit registrant fields.
-- **V1.0 Scope:** No enterprise SOAR automated response, sandbox detonation, or multi-tenant team RBAC.
+**Never commit `.env`, `.env.local`, or secret keys.**
 
 ---
 
-## 23. Future Scope
+## 13. Database Setup
 
-- Additional log format parsers and expanded Sigma rule coverage.
-- Optional OCR support for scanned PDF ingestion.
-- Multi-analyst team workspaces and role-based access control.
-- Scheduled/automated recurring log ingestion and alerting pipelines.
+SQL definitions, relationships, indexes, RLS policies, and private storage policies live in [`backend/migrations/`](backend/migrations/). Review each script carefully before applying against your Supabase project in order (`00_DATABASE_PREFLIGHT.sql` → `09_LOG_DELETE_RLS_ADDITIVE.sql`). Never disable RLS or run destructive resets on existing production data.
 
 ---
 
-## 24. Academic Project Information
+## 14. Running Tests & Build
 
-- **Project Title:** Cyber Black Sentinel – Central Management System in Security Operations
-- **Phase 1 Documentation:** See [docs/phase-01-analysis/](file:///c:/Users/koyya/OneDrive/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88/3rd%20Year%20ARR%20UNI/2nd%20Term%20ARR%20UNI/Software%20Engineering/Projectz/Cyber%20Black%20Sentinel/docs/phase-01-analysis/PHASE_01_COMPLETION_REPORT.md)
+```powershell
+# Backend tests
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q
+
+# Frontend tests
+cd frontend
+npx vitest run
+
+# Frontend production build
+npm run build
+```
+
+*Note:* `backend/tests/test_two_category_classification.py::test_9_auditd_57_record_fixture_regression` references an optional external local file (`C:\Users\koyya\Downloads\cyber_black_sentinel_20ip_authentication_logset_v2.log`) outside the repository and may be skipped or fail with `PermissionError` in sandboxed environments.
 
 ---
 
-## 25. License
+## 15. Deployment Architecture
 
-*License has not yet been officially decided by the project owner.*
+- **Frontend (`frontend/`):** Deploy to **Vercel** using the included [`frontend/vercel.json`](frontend/vercel.json) (`npm run build`, output `dist`, SPA rewrites, security headers).
+- **Backend (`backend/`):** Deploy to a **persistent Python container host** (e.g., Render, Railway, Fly.io, or Google Cloud Run) serving `run:app` via Gunicorn. *(Measured Python runtime dependencies total ~276.9 MB for selected packages / ~401.4 MB total `site-packages`, exceeding Vercel's 250 MB uncompressed serverless Python limit.)*
+- **Database / Auth / Storage:** Hosted on **Supabase**.
+- See [`deployment/PRODUCTION_OPERATIONS_GUIDE.md`](deployment/PRODUCTION_OPERATIONS_GUIDE.md) for deployment, rollback, and troubleshooting steps.
+
+---
+
+## 16. Security Practices
+
+- Supabase JWT authentication & strict per-user RLS ownership checks.
+- Private Supabase Storage buckets for uploaded logs and generated PDFs.
+- Backend-only Threat Intelligence API keys and service credentials.
+- Non-destructive incident and report deletion (source logs and findings are always preserved).
+- Decode Workspace AES-256-GCM keys, passphrases, and decrypted secrets are never stored in browser storage.
+- Strict CORS allowlist and security headers in `frontend/vercel.json`.
+
+---
+
+## 17. Known Limitations
+
+- `PU-Bagging Random Forest v1.0.0` exhibits documented `NTLM` protocol bias and is used solely as supplementary evidence.
+- Linux `auditd` currently relies on deterministic rules (`CBS-AUDITD-001/002/003` & correlation rules) because no compatible Linux-native ML model has been trained yet.
+- External Threat Intelligence lookups depend on valid API keys and respect provider rate limits.
+- Live cloud deployment (Vercel + backend container host) is documented and configured for frontend (`frontend/vercel.json`), pending hosting credentials.
+
+---
+
+## 18. Future Enhancements
+
+- Train a dedicated, balanced Linux `auditd` authentication ML model once curated lab datasets are validated.
+- Add calibrated probability scoring and multi-protocol evaluation for Windows authentication models.
+- Move 25 MB log uploads to direct signed uploads into private Supabase Storage.
+- Add automated CI workflows for `pytest`, `vitest`, and `vite build`.
+
+---
+
+## 19. Project Status
+
+- **Repository:** `https://github.com/KoyyadaRohith/Cyber-Black-Sentinel.git`
+- **Release Tag:** `v1.0.0-freeze`
+- **Status:** Application complete, verified by automated backend & frontend tests and clean Vite production build; ready for cloud hosting configuration.
+
+---
+
+## 20. License
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
+
+---
+
+## 21. Acknowledgements & References
+
+- [React](https://react.dev/) · [Vite](https://vite.dev/) · [Tailwind CSS](https://tailwindcss.com/)
+- [Flask](https://flask.palletsprojects.com/) · [ReportLab](https://www.reportlab.com/)
+- [Supabase](https://supabase.com/docs)
+- [scikit-learn](https://scikit-learn.org/)
+- [VirusTotal API v3](https://docs.virustotal.com/) · [AbuseIPDB API v2](https://docs.abuseipdb.com/)
