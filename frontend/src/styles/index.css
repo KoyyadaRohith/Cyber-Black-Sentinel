@@ -164,7 +164,7 @@ input:-webkit-autofill:focus {
   box-shadow: 0 0 28px rgba(67, 217, 245, 0.22), 0 12px 28px rgba(2, 8, 23, 0.55);
 }
 
-/* Module header banners: deep blue in light mode, white in dark mode */
+/* Module header banners: deep blue gradient in both light and dark modes */
 .cbs-module-banner {
   background: linear-gradient(90deg, #071530 0%, #0B224B 55%, #083B7A 100%);
   color: #ffffff;
@@ -173,38 +173,8 @@ input:-webkit-autofill:focus {
 }
 
 .dark .cbs-module-banner {
-  background: #ffffff;
-  color: #0b1736;
-  border-color: rgba(203, 213, 225, 0.9);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-}
-
-.dark .cbs-module-banner h1,
-.dark .cbs-module-banner h2,
-.dark .cbs-module-banner h3 {
-  color: #0b1736;
-}
-
-.dark .cbs-module-banner [class*="text-blue-100"],
-.dark .cbs-module-banner [class*="text-blue-200"] {
-  color: #334155 !important;
-}
-
-.dark .cbs-module-banner [class*="text-[#43D9F5]"] {
-  color: #0866e9 !important;
-}
-
-.dark .cbs-module-banner [class*="text-emerald-300"],
-.dark .cbs-module-banner [class*="text-emerald-200"] {
-  color: #047857 !important;
-}
-
-.dark .cbs-module-banner [class*="bg-white/10"],
-.dark .cbs-module-banner [class*="bg-white/15"] {
-  background-color: #f1f5f9 !important;
-}
-
-.dark .cbs-module-banner [class*="border-white/15"],
-.dark .cbs-module-banner [class*="border-white/20"] {
-  border-color: #cbd5e1 !important;
+  background: linear-gradient(90deg, #071530 0%, #0B224B 55%, #083B7A 100%);
+  color: #ffffff;
+  border-color: rgba(8, 123, 255, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
