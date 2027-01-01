@@ -3,7 +3,8 @@
   "functions": {
     "index.py": {
       "maxDuration": 300,
-      "excludeFiles": "{tests/**,**/__pycache__/**,**/*.pyc,.pytest_cache/**,.venv/**,*.md,requirements-dev.txt,.env,.env.*,migrations/**}"
+      "includeFiles": "{../ml/__init__.py,../ml/inference.py,../ml/feature_engineering/**/*.py,../ml/preprocessing/**/*.py,../ml/training/__init__.py,../ml/training/anomaly_baselines.py,../ml/training/pu_tree_models.py,../ml/artifacts/**}",
+      "excludeFiles": "{tests/**,**/__pycache__/**,**/*.pyc,.pytest_cache/**,.venv/**,*.md,requirements-dev.txt,.env,.env.*,migrations/**,../ml/datasets/**,../ml/notebooks/**,../ml/tests/**,../ml/evaluation/**}"
     }
   },
   "rewrites": [
