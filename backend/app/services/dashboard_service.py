@@ -66,23 +66,58 @@ class DashboardService:
         # Dashboard "Active Investigations" KPI matches Incident Management ("In Progress" / investigating)
         active_investigations = investigating_incidents
 
-        # Last 24 hours Threat Activity from actual detection_findings
-        cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
-        recent_findings_24h: List[Dict[str, Any]] = []
+        # Keep only findings belonging to active analysis jobs & deduplicate per unique event
+        # (keeping highest severity per event) so counts never double-count or exceed Total Events.
+        valid_job_ids = {j.get("id") for j in jobs if j.get("id")}
+        sev_rank = {"critical": 4, "high": 3, "medium": 2, "low": 1}
+
+        def _normalize_severity(val: Any) -> Optional[str]:
+            s = str(val or "").strip().lower()
+            return s if s in sev_rank else None
+
+        deduped_findings_by_event: Dict[Any, Dict[str, Any]] = {}
         for f in findings:
+            jid = f.get("analysis_job_id")
+            if jid and valid_job_ids and jid not in valid_job_ids:
+                continue
+            eid = f.get("log_event_id") or f.get("id")
+            key = (jid, eid)
+            existing = deduped_findings_by_event.get(key)
+            if existing is None:
+                deduped_findings_by_event[key] = f
+            else:
+                cur_rank = sev_rank.get(_normalize_severity(f.get("severity")) or "", 0)
+                ex_rank = sev_rank.get(_normalize_severity(existing.get("severity")) or "", 0)
+                if cur_rank > ex_rank:
+                    deduped_findings_by_event[key] = f
+
+        deduped_findings = list(deduped_findings_by_event.values())
+
+        # Last 24 hours Threat Activity using strict UTC comparison (inclusive of 24h boundary)
+        now_utc = datetime.now(timezone.utc)
+        cutoff = now_utc - timedelta(hours=24)
+        recent_findings_24h: List[Dict[str, Any]] = []
+        for f in deduped_findings:
             dt = _parse_iso(f.get("created_at") or f.get("event_timestamp"))
-            if dt is not None and dt >= cutoff:
+            if dt is not None and cutoff <= dt <= now_utc:
                 recent_findings_24h.append(f)
 
-        sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0, "informational": 0}
+        sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0, "unclassified": 0}
         for f in recent_findings_24h:
-            sev = str(f.get("severity") or "informational").lower()
-            if sev in sev_counts:
+            sev = _normalize_severity(f.get("severity"))
+            if sev is not None:
                 sev_counts[sev] += 1
             else:
-                sev_counts["informational"] += 1
+                sev_counts["unclassified"] += 1
 
-        # Top Alert Categories derived from actual findings
+        classified_total_24h = (
+            sev_counts["critical"]
+            + sev_counts["high"]
+            + sev_counts["medium"]
+            + sev_counts["low"]
+        )
+
+        # Top Alert Categories derived from deduplicated findings
         category_order = [
             "Suspicious Login",
             "Malware Activity",
@@ -91,9 +126,9 @@ class DashboardService:
             "Others",
         ]
         cat_counts = {cat: 0 for cat in category_order}
-        for f in findings:
+        for f in deduped_findings:
             cat_counts[_categorize_finding(f)] += 1
-        total_findings = len(findings)
+        total_findings = len(deduped_findings)
         top_alert_categories = [
             {
                 "category": cat,
@@ -174,7 +209,7 @@ class DashboardService:
             recent_activities.append(
                 {
                     "type": "report",
-                    "module": "Automation & Reports",
+                    "module": "Documentation",
                     "title": f"Report: {r.get('report_name')}",
                     "reference": r.get("id"),
                     "timestamp": r.get("created_at"),
@@ -203,12 +238,12 @@ class DashboardService:
             "active_investigations": active_investigations,
             "pending_threat_investigations": pending_threat_investigations,
             "threat_activity_24h": {
-                "detected_threats": len(recent_findings_24h),
-                "high_severity": sev_counts["critical"] + sev_counts["high"],
+                "detected_threats": classified_total_24h,
                 "critical_severity": sev_counts["critical"],
+                "high_severity": sev_counts["high"],
                 "medium_severity": sev_counts["medium"],
                 "low_severity": sev_counts["low"],
-                "informational_severity": sev_counts["informational"],
+                "unclassified_severity": sev_counts["unclassified"],
                 "geolocation_available": False,
             },
             "top_alert_categories": top_alert_categories,

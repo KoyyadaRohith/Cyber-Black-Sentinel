@@ -13,7 +13,6 @@ import DashboardHero from '../components/dashboard/DashboardHero.jsx';
 import KPICard from '../components/dashboard/KPICard.jsx';
 import ThreatActivity from '../components/dashboard/ThreatActivity.jsx';
 import IncidentStatusChart from '../components/dashboard/IncidentStatusChart.jsx';
-import AlertCategoryList from '../components/dashboard/AlertCategoryList.jsx';
 import RecentSecurityEvents from '../components/dashboard/RecentSecurityEvents.jsx';
 import SOCActivityFeed from '../components/dashboard/SOCActivityFeed.jsx';
 import QuickActions from '../components/dashboard/QuickActions.jsx';
@@ -159,7 +158,7 @@ export default function DashboardPage() {
             />
           </section>
 
-          {/* Row 3: Threat Activity (Left) + Incident Status (Center) + Top Alert Categories (Right) */}
+          {/* Row 3: Threat Activity (Left) + Incident Status (Center) + Quick Actions (Right) */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <ThreatActivity activity={summary?.threat_activity_24h} loading={loading} />
@@ -171,31 +170,6 @@ export default function DashboardPage() {
                 resolved={summary?.resolved_incidents ?? 0}
                 loading={loading}
                 onSelectStatus={() => navigate('/incidents')}
-              />
-            </div>
-            <div className="lg:col-span-3">
-              <AlertCategoryList
-                categories={summary?.top_alert_categories}
-                loading={loading}
-              />
-            </div>
-          </div>
-
-          {/* Row 4: Recent Security Events (Left) + SOC Activity Feed (Center) + Quick Actions (Right) */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <RecentSecurityEvents
-                events={summary?.recent_security_events || []}
-                loading={loading}
-                searchQuery={searchQuery}
-                onViewAll={() => navigate('/log-analysis')}
-              />
-            </div>
-            <div className="lg:col-span-3">
-              <SOCActivityFeed
-                activities={summary?.recent_activities || []}
-                loading={loading}
-                searchQuery={searchQuery}
               />
             </div>
             <div className="lg:col-span-3">
@@ -225,6 +199,21 @@ export default function DashboardPage() {
                 }}
               />
             </div>
+          </div>
+
+          {/* Row 4: Recent Security Events (Left) + SOC Activity Feed (Right) — Equal Containers */}
+          <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+            <RecentSecurityEvents
+              events={summary?.recent_security_events || []}
+              loading={loading}
+              searchQuery={searchQuery}
+              onViewAll={() => navigate('/log-analysis')}
+            />
+            <SOCActivityFeed
+              activities={summary?.recent_activities || []}
+              loading={loading}
+              searchQuery={searchQuery}
+            />
           </div>
         </div>
       )}

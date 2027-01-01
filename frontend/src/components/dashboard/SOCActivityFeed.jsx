@@ -18,13 +18,14 @@ function formatTime(ts) {
 
 export default function SOCActivityFeed({ activities = [], loading = false, searchQuery = '' }) {
   const query = searchQuery.trim().toLowerCase();
-  const filtered = query
+  const filtered = (query
     ? activities.filter((act) =>
         [act.title, act.module, act.reference]
           .filter(Boolean)
           .some((f) => String(f).toLowerCase().includes(query))
       )
-    : activities;
+    : activities
+  ).slice(0, 5);
 
   return (
     <section className="cbs-dash-panel flex h-full flex-col p-5">
@@ -38,7 +39,7 @@ export default function SOCActivityFeed({ activities = [], loading = false, sear
         <span className="text-[11px] font-medium text-slate-400">Recent Records</span>
       </div>
 
-      <div className="mt-4 flex-1">
+      <div className="mt-4 flex flex-1 flex-col">
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((idx) => (
@@ -58,14 +59,17 @@ export default function SOCActivityFeed({ activities = [], loading = false, sear
             </p>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="flex flex-1 flex-col justify-between gap-3">
             {filtered.map((item, idx) => {
               const cfg = TYPE_ICON[item.type] || TYPE_ICON.analysis_job;
               const Icon = cfg.Icon;
               return (
-                <li key={`${item.reference || item.title}-${idx}`} className="flex items-start gap-3">
-                  <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${cfg.color}`}>
-                    <Icon className="h-3.5 w-3.5" />
+                <li
+                  key={`${item.reference || item.title}-${idx}`}
+                  className="flex items-center gap-3 rounded-xl border border-blue-100/70 bg-[#F5F8FF]/55 px-3 py-2.5 transition hover:border-blue-200 dark:border-[#087BFF]/15 dark:bg-[#071329]/55"
+                >
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${cfg.color}`}>
+                    <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-[#0b1736] dark:text-slate-100">
