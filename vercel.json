@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "index.py": {
+      "maxDuration": 300,
+      "includeFiles": "{backend/run.py,backend/app/**/*.py,ml/__init__.py,ml/inference.py,ml/feature_engineering/**/*.py,ml/preprocessing/**/*.py,ml/training/__init__.py,ml/training/anomaly_baselines.py,ml/training/pu_tree_models.py,ml/artifacts/**}",
+      "excludeFiles": "{frontend/**,docs/**,deployment/**,cleanup/**,scripts/**,tests/**,backend/tests/**,backend/migrations/**,backend/.venv/**,ml/datasets/**,ml/notebooks/**,ml/tests/**,ml/evaluation/**,**/__pycache__/**,**/*.pyc,.pytest_cache/**,**/*.md,.env,.env.*}"
+    }
+  }
+}
