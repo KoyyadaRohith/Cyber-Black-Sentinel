@@ -146,7 +146,7 @@ export default function ReportDetailPage() {
   const sections = Array.isArray(meta.sections_snapshot) ? meta.sections_snapshot : [];
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeModuleId="automation-reports">
       <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button

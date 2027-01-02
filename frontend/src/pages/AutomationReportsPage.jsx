@@ -410,7 +410,7 @@ export default function AutomationReportsPage() {
   }, [incidents, incidentSearch]);
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeModuleId="automation-reports">
       <div className="space-y-5">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           <span>Home</span>
