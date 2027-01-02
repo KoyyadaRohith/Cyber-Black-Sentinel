@@ -1,14 +1,73 @@
-import React, { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../../data/siteContent.js';
 import BrandLogo from '../shared/BrandLogo.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
 
+const SECTION_PATH_MAP = [
+  { id: 'home', path: '/' },
+  { id: 'about', path: '/about' },
+  { id: 'features', path: '/features' },
+  { id: 'how-it-works', path: '/how-it-works' },
+  { id: 'faq', path: '/faq' },
+];
+
 export default function Header({ onOpenNotice }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [activePath, setActivePath] = useState(pathname || '/');
   const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    setActivePath(pathname || '/');
+  }, [pathname]);
+
+  useEffect(() => {
+    const isLandingRoute = SECTION_PATH_MAP.some((s) => s.path === pathname);
+    if (!isLandingRoute) return undefined;
+
+    let rafId = null;
+    const updateActiveOnScroll = () => {
+      rafId = null;
+      const doc = document.documentElement;
+      // Ensure the final section highlights when scrolled near the bottom of the page
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 40) {
+        const last = SECTION_PATH_MAP[SECTION_PATH_MAP.length - 1];
+        if (document.getElementById(last.id)) {
+          setActivePath(last.path);
+          return;
+        }
+      }
+
+      const probeY = window.scrollY + 140;
+      let current = '/';
+      for (const sec of SECTION_PATH_MAP) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (probeY >= top) {
+          current = sec.path;
+        }
+      }
+      setActivePath(current);
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveOnScroll);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [pathname]);
 
   return (
     <motion.header
@@ -28,34 +87,32 @@ export default function Header({ onOpenNotice }) {
           <BrandLogo variant="compact" showSubtitle />
         </Link>
 
-        {/* Center: 5 Navigation Links with animated active underline */}
+        {/* Center: 5 Navigation Links with scroll-synced active underline */}
         <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {NAV_LINKS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `relative py-1 whitespace-nowrap text-sm font-medium transition-colors duration-200 ${
-                  isActive
+          {NAV_LINKS.map((item) => {
+            const isItemActive = activePath === item.to;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                onClick={() => setActivePath(item.to)}
+                className={`relative py-1 whitespace-nowrap text-sm font-medium transition-colors duration-200 ${
+                  isItemActive
                     ? 'text-[#087BFF] dark:text-[#43D9F5]'
                     : 'text-slate-600 hover:text-[#087BFF] dark:text-slate-300 dark:hover:text-[#43D9F5]'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="cbs-nav-indicator"
-                      className="absolute right-0 -bottom-0.5 left-0 h-0.5 rounded-full bg-gradient-to-r from-[#087BFF] to-[#43D9F5]"
-                    />
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
+                }`}
+              >
+                <span>{item.label}</span>
+                {isItemActive && (
+                  <motion.span
+                    layoutId="cbs-nav-indicator"
+                    className="absolute right-0 -bottom-0.5 left-0 h-0.5 rounded-full bg-gradient-to-r from-[#087BFF] to-[#43D9F5]"
+                  />
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         {/* Right: Theme Switch */}
@@ -82,23 +139,27 @@ export default function Header({ onOpenNotice }) {
       {mobileOpen && (
         <div className="border-t border-blue-100 bg-white/95 px-4 py-4 backdrop-blur-xl dark:border-[#087BFF]/20 dark:bg-[#071329]/95 lg:hidden">
           <nav className="flex flex-col gap-3">
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `text-sm font-medium transition-colors ${
-                    isActive
+            {NAV_LINKS.map((item) => {
+              const isItemActive = activePath === item.to;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={() => {
+                    setActivePath(item.to);
+                    setMobileOpen(false);
+                  }}
+                  className={`text-sm font-medium transition-colors ${
+                    isItemActive
                       ? 'text-[#087BFF] dark:text-[#43D9F5]'
                       : 'text-slate-600 dark:text-slate-300'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {item.label}
+                </NavLink>
+              );
+            })}
           </nav>
         </div>
       )}
